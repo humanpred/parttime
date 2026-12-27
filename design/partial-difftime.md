@@ -1,15 +1,15 @@
-# Design draft: the difference of two partial times (issue 42)
+# Design: the difference of two partial times (issue 42)
 
-Status: decided 2026-12-27 (see "Decisions"). This is `design/partial-difftime.md`
-in the repository; the implementation follows on its own branch above the stack.
+Status: decided 2026-12-27 (see "Decisions"); implemented in the development
+version after parttime 0.1.2, in `R/class_partial_difftime.R`.
 
 ## The request
 
 Issue 42 asks that `partial_time - partial_time` give a "partial difftime": the
 widest range of differences that the two values allow, missing-in-the-middle
-values included. Today `x - y` is the typed `parttime_undefined_op` error, and
-subtracting a lubridate period (`x - days(1)`) already works and gives a
-`partial_time`.
+values included. Before this, `x - y` was the typed `parttime_undefined_op`
+error; subtracting a lubridate period (`x - days(1)`) already worked and gave a
+`partial_time`, and still does.
 
 ## What the difference is
 
@@ -42,10 +42,11 @@ Examples (UTC):
 
 | `x` | `y` | difference |
 |---|---|---|
-| `"2020-03-04T10:00"` | `"2020-03-04T08:30"` | exactly 1.5 h |
-| `"2020-03"` | `"2020-02-15"` | (14 days, 46 days) — open at both ends |
-| `"2020"` | `"2019"` | (0, 2 years of days), open at both ends |
-| `"2020-03-04"` with unknown offset | `"2020-03-04T00:00Z"` | [0, 24 h) at the default assumed offset UTC; (−14 h, 36 h) if the option is NA |
+| `"2020-03-04T10:00:00"` | `"2020-03-04T08:30:00"` | exactly 1.5 hours |
+| `"2020-03-04T10:00"` | `"2020-03-04T08:30"` | 89 to 91 minutes, open at both ends, as each is known only to the minute (printed `(1.483333, 1.516667) hours`) |
+| `"2020-03"` | `"2020-02-15"` | (14, 46) days, open at both ends |
+| `"2020"` | `"2019"` | (0, 731) days, open at both ends |
+| `parttime(2020, 3, 4, tzhour = NA)` | `"2020-03-04T00:00:00Z"` | [0, 1) days at the default assumed offset, UTC; [−14, 36) hours if the option is NA, where the start is included because +14:00 is itself a possible offset |
 | `parttime(NA, 3, 1)` | `"2020"` | (−Inf, Inf) |
 
 ## The class
@@ -67,7 +68,7 @@ Alternatives considered:
 3. **Return a lubridate `Interval`.** An Interval is anchored to a start
    instant; this is not.
 
-Recommended: the new class. It is the smallest thing that works as a vector.
+Chosen: the new class. It is the smallest thing that works as a vector.
 
 ## What it does
 
@@ -85,8 +86,8 @@ Recommended: the new class. It is the smallest thing that works as a vector.
 - **Accessors:** `lower(x)` and `upper(x)` each give a `difftime`.
   `as.difftime(x)` gives the exact value, and is a typed error unless
   `lower == upper`.
-- **Comparison with a number or a `difftime`** (`x < as.difftime(30, units =
-  "days")`) gives the package's uncertain-logical result, so `possibly()` and
+- **Comparison with a `difftime`** (`x < as.difftime(30, units = "days")`)
+  gives the package's uncertain-logical result, so `possibly()` and
   `definitely()` apply. Two partial difftimes compare by their ranges, in the
   same way. A bare number is refused (`parttime_undefined_op`), as for partial
   times, because it has no unit.
@@ -103,15 +104,16 @@ Recommended: the new class. It is the smallest thing that works as a vector.
 3. **Offsets:** a value with an unknown offset is read at the assumed offset
    (`parttime.assume_tz_offset`), not widened. Only when that option is NA is
    the offset taken to be anything from −12:00 to +14:00, the range the
-   comparisons and `==` use. This differs from `==` and the comparisons, which widen;
-   the help page says so.
+   comparisons and `==` use. The comparisons and `==` always widen, so the
+   two differ, and the help page says so.
 4. **Hull caveat:** a note in the docs; no warning.
 5. **Scope:** construction, printing, units, accessors and comparisons, as above.
 6. **Name:** `partial_difftime`, abbreviated "pdtm".
 
-## Work once settled
+## Tests
 
-About as large as the timespan equality work: one branch above the stack, with
-tests built the same way (exact values, unknown offsets, unknown years, missing
-values, recycling, length 0, a brute-force check of the bounds against
-enumerated instants), plus NEWS and a reference-page section.
+`tests/testthat/test_partial_difftime.R` checks exact values (the examples
+above among them), unknown offsets under each setting of the option, unknown
+years, missing values, inclusivity, recycling and length 0, the bounds against
+the differences of enumerated instants, and a typed error for every refused
+operation.
