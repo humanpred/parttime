@@ -396,3 +396,34 @@ test_that("c(), subsetting, rep() and unique() work through the record", {
   expect_identical(is_partial_difftime(as.difftime(1, units = "days")), FALSE)
   expect_error(c(a, as.difftime(1, units = "days")), class = "vctrs_error_incompatible_type")
 })
+
+test_that("a fraction of a second is subtracted to the microsecond", {
+  P <- as.parttime
+  d <- P("2020-01-01T00:00:00.3") - P("2020-01-01T00:00:00.2")
+  expect_pdtm(d, 0.1, 0.1, TRUE, TRUE, "secs")
+  tenth <- as.difftime(0.1, units = "secs")
+  expect_identical(as.logical(c(d == tenth, d >= tenth, d <= tenth, d > tenth)), c(TRUE, TRUE, TRUE, FALSE))
+  expect_identical(format(P("2020-01-01T00:00:00.001") - P("2020-01-01T00:00:00")), "0.001 secs")
+  # every difference of milliseconds is the exact one, decades from 1970
+  ms <- c(0, 1, 7, 99, 123, 500, 999, 59999)
+  text <- sprintf("2050-06-01T10:%02d:%06.3f", ms %/% 60000, (ms %% 60000) / 1000)
+  pairs <- expand.grid(i = seq_along(ms), j = seq_along(ms))
+  d <- P(text[pairs$i]) - P(text[pairs$j])
+  expect_identical(vctrs::field(d, "lower"), (ms[pairs$i] - ms[pairs$j]) / 1000)
+  expect_identical(
+    as.logical(d == as.difftime((ms[pairs$i] - ms[pairs$j]) / 1000, units = "secs")),
+    rep(TRUE, nrow(pairs))
+  )
+})
+
+test_that("a timespan whose end is before its start is the one time it starts at", {
+  backwards <- timespan("2019-06", "2019")
+  d <- backwards - as.parttime("2019-01-01T00:00:00")
+  expect_pdtm(d, 151 * days, 151 * days, TRUE, TRUE, "days")
+  ten <- as.difftime(10, units = "days")
+  expect_identical(as.logical(c(d < ten, d > ten)), c(FALSE, TRUE))
+  # as an empty timespan, [t, t), is
+  t0 <- as.parttime("2020-01-01T00:00:00")
+  expect_pdtm(timespan(t0, t0) - t0, 0, 0, TRUE, TRUE, "secs")
+  expect_pdtm(t0 - timespan(t0, t0), 0, 0, TRUE, TRUE, "secs")
+})

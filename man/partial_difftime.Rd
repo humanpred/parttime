@@ -67,12 +67,17 @@ unknown offset to be anything from -12:00 to +14:00.
 is the range from the least to the greatest of them, which holds
 differences that no pair of its times gives.
 \item A missing value on either side gives a missing difference.
+\item A difference is kept to the microsecond: a fraction of a second is
+recorded in decimals, which a number holds only nearly, so that
+\code{"00:00:00.3"} less \code{"00:00:00.2"} is 0.1 seconds, as written.
 }
 
 A \code{Date}, a \code{POSIXct} or text on either side of a \code{partial_time} is read
 with \code{\link[=as.parttime]{as.parttime()}} first, as for the comparisons.  A timespan less a
 timespan, or a timespan and a \code{partial_time}, is the difference of the
-times they hold, by the same rule.
+times they hold, by the same rule.  A timespan whose end is before its
+start, such as \code{timespan("2019-06", "2019")}, or whose end is its start and
+excluded, is the one time it starts at, as \code{==} reads it.
 
 A \code{partial_difftime} is printed in one unit for the vector, as a
 \code{\link[=difftime]{difftime()}} is: the unit of its smallest difference that is neither zero

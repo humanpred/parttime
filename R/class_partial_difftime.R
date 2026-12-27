@@ -36,11 +36,16 @@ methods::setClass("partial_difftime")
 #'   is the range from the least to the greatest of them, which holds
 #'   differences that no pair of its times gives.
 #' * A missing value on either side gives a missing difference.
+#' * A difference is kept to the microsecond: a fraction of a second is
+#'   recorded in decimals, which a number holds only nearly, so that
+#'   `"00:00:00.3"` less `"00:00:00.2"` is 0.1 seconds, as written.
 #'
 #' A `Date`, a `POSIXct` or text on either side of a `partial_time` is read
 #' with [as.parttime()] first, as for the comparisons.  A timespan less a
 #' timespan, or a timespan and a `partial_time`, is the difference of the
-#' times they hold, by the same rule.
+#' times they hold, by the same rule.  A timespan whose end is before its
+#' start, such as `timespan("2019-06", "2019")`, or whose end is its start and
+#' excluded, is the one time it starts at, as `==` reads it.
 #'
 #' A `partial_difftime` is printed in one unit for the vector, as a
 #' [difftime()] is: the unit of its smallest difference that is neither zero
@@ -171,8 +176,8 @@ subtract_times <- function(e1, e2) {
   a <- span_instants(operands$s1)
   b <- span_instants(operands$s2)
 
-  lower <- a$lower - b$upper
-  upper <- a$upper - b$lower
+  lower <- instant_difference(a$lower, b$upper)
+  upper <- instant_difference(a$upper, b$lower)
   lower_inclusive <- a$lower_inclusive & b$upper_inclusive
   upper_inclusive <- a$upper_inclusive & b$lower_inclusive
   na <- a$na | b$na
@@ -205,11 +210,13 @@ span_operand <- function(x, other) {
   if (is.null(x)) NULL else as.timespan(x)
 }
 
-# The earliest and the latest instant of each timespan, in seconds from
-# 1970-01-01 00:00 UTC, whether each is included, and whether the timespan is
-# missing.  A bound whose offset is unknown is read at the assumed offset, or,
-# where that is NA, at +14:00 for the start and -12:00 for the end, as
-# complete_timespan() reads it; an unbounded end is -Inf or Inf.
+# The earliest and the latest instant of each timespan (see bound_instant()),
+# whether each is included, and whether the timespan is missing.  A bound
+# whose offset is unknown is read at the assumed offset, or, where that is NA,
+# at +14:00 for the start and -12:00 for the end, as complete_timespan() reads
+# it; an unbounded end is -Inf or Inf.  An end before the start, or at it and
+# excluded, is read at the start, as `==` and the comparisons by field read it
+# (see latest_in_span()), so that the timespan is the one time it starts at.
 span_instants <- function(span) {
   na <- is.na(span)
   open <- open_ends(span)
@@ -225,24 +232,53 @@ span_instants <- function(span) {
 
   lower <- bound_instant(done, "lb")
   upper <- bound_instant(done, "ub")
-  lower_inclusive <- done[, "inclusive", "lb"] == 1
-  upper_inclusive <- done[, "inclusive", "ub"] == 1
-  lower[open$below] <- -Inf
-  upper[open$above] <- Inf
+  lower_inclusive <- unname(done[, "inclusive", "lb"] == 1)
+  upper_inclusive <- unname(done[, "inclusive", "ub"] == 1)
+  lower$whole[open$below] <- -Inf
+  lower$frac[open$below] <- 0
+  upper$whole[open$above] <- Inf
+  upper$frac[open$above] <- 0
   lower_inclusive[open$below] <- FALSE
   upper_inclusive[open$above] <- FALSE
+
+  gap <- instant_difference(upper, lower)
+  at_start <- which(gap < 0 | (gap == 0 & !upper_inclusive))
+  upper$whole[at_start] <- lower$whole[at_start]
+  upper$frac[at_start] <- lower$frac[at_start]
+  lower_inclusive[at_start] <- TRUE
+  upper_inclusive[at_start] <- TRUE
+
   list(
-    lower = unname(lower), upper = unname(upper),
-    lower_inclusive = unname(lower_inclusive),
-    upper_inclusive = unname(upper_inclusive), na = na
+    lower = lower, upper = upper,
+    lower_inclusive = lower_inclusive, upper_inclusive = upper_inclusive,
+    na = na
   )
 }
 
-# The instant of the bound `bound` of each completed timespan array, in
-# seconds from 1970-01-01 00:00 UTC
+# The instant of the bound `bound` of each completed timespan array, from
+# 1970-01-01 00:00 UTC, as its whole seconds and the fraction of a second
+# after them, kept apart so that a difference of two keeps the fraction to
+# the precision it was recorded with (see instant_difference())
 bound_instant <- function(arr, bound) {
   m <- extract(arr, , datetime_parts, bound, drop = 3)
-  clock_seconds(m[, clock_fields, drop = FALSE]) - offset_minutes(m[, "tzhour"]) * 60
+  sec <- m[, "sec"]
+  m[, "sec"] <- floor(sec)
+  list(
+    whole = unname(clock_seconds(m[, clock_fields, drop = FALSE]) - offset_minutes(m[, "tzhour"]) * 60),
+    frac = unname(sec - m[, "sec"])
+  )
+}
+
+# The seconds from the instant `b` to the instant `a` (see bound_instant()),
+# to the microsecond: the fractions of a second are recorded in decimals,
+# which a double holds only nearly, so that 0.3 - 0.2 is not 0.1 until it is
+# rounded
+instant_difference <- function(a, b) {
+  round_microseconds((a$whole - b$whole) + (a$frac - b$frac))
+}
+
+round_microseconds <- function(seconds) {
+  round(seconds, 6L)
 }
 
 
@@ -500,8 +536,8 @@ comparable_difftime <- function(x) {
 # range of `e1 - e2`: TRUE where every difference in it answers TRUE, FALSE
 # where every one answers FALSE, and NA otherwise
 compare_difftimes <- function(generic, e1, e2) {
-  lo <- vctrs::field(e1, "lower") - vctrs::field(e2, "upper")
-  hi <- vctrs::field(e1, "upper") - vctrs::field(e2, "lower")
+  lo <- round_microseconds(vctrs::field(e1, "lower") - vctrs::field(e2, "upper"))
+  hi <- round_microseconds(vctrs::field(e1, "upper") - vctrs::field(e2, "lower"))
   lo_inc <- vctrs::field(e1, "lower_inclusive") & vctrs::field(e2, "upper_inclusive")
   hi_inc <- vctrs::field(e1, "upper_inclusive") & vctrs::field(e2, "lower_inclusive")
 
