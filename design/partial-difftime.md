@@ -23,8 +23,9 @@ and largest values, which gives one interval of durations:
   with an unknown offset is read at the assumed offset,
   `getOption("parttime.assume_tz_offset")` (UTC by default); it is not widened
   over every possible offset. When the option is NA (no assumption), the offset
-  is widened over the D6 range (−12 h to +14 h), since no other reading is
-  defined.
+  is widened over every offset it can be: an unknown offset can be anything
+  from −12:00 to +14:00, the range the comparisons and `==` use. No other
+  reading is defined.
 - A timespan's end is exclusive, so `upper` is exclusive and `lower` is
   exclusive too when `y`'s end is. The record keeps both inclusivities, as
   timespans do. A complete time minus a complete time gives `lower == upper`,
@@ -33,7 +34,8 @@ and largest values, which gives one interval of durations:
   we keep only its extremes: the range is the hull, as the issue asks. Within
   the hull, some durations may be impossible. The docs say so plainly.
 - An unknown year makes the end unbounded on that side: `-Inf` or `Inf`, not
-  NA. This is the D3 rule ("an unknown year can be any year"). A missing value
+  NA: an unknown year can be any year, so a bound that depends on it is
+  unbounded. A missing value
   on either side gives a missing difference.
 
 Examples (UTC):
@@ -77,7 +79,7 @@ Recommended: the new class. It is the smallest thing that works as a vector.
     rule on the span's ends.
 - **Printing:** in one unit chosen for the vector, as `difftime` does, e.g.
   `(14, 46) days`. An exact value prints as `1.5 hours`, and an unbounded end
-  prints as `..`, as for timespans (D8).
+  prints as `..`, as for timespans.
 - **Units:** `units(x)` and `units(x) <- "days"`, plus
   `as.numeric(x, units =)`, which gives a two-column matrix of lower and upper.
 - **Accessors:** `lower(x)` and `upper(x)` each give a `difftime`.
@@ -96,10 +98,12 @@ Recommended: the new class. It is the smallest thing that works as a vector.
 ## Decisions
 
 1. **Class:** the new `partial_difftime` vctrs record.
-2. **Unknown year:** `±Inf` bounds, per D3.
+2. **Unknown year:** `±Inf` bounds: an unknown year can be any year, so a
+   bound that depends on it is unbounded.
 3. **Offsets:** a value with an unknown offset is read at the assumed offset
    (`parttime.assume_tz_offset`), not widened. Only when that option is NA is
-   the D6 range used. This differs from `==` and the comparisons, which widen;
+   the offset taken to be anything from −12:00 to +14:00, the range the
+   comparisons and `==` use. This differs from `==` and the comparisons, which widen;
    the help page says so.
 4. **Hull caveat:** a note in the docs; no warning.
 5. **Scope:** construction, printing, units, accessors and comparisons, as above.
