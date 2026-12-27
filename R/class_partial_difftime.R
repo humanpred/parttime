@@ -59,8 +59,8 @@ methods::setClass("partial_difftime")
 #' pair of differences the two allow, `FALSE` when it holds for none, and `NA`
 #' otherwise, so that [definitely()] and [possibly()] apply.  A number has no
 #' unit and is not compared, and nor is anything else.  A `partial_difftime`
-#' has no order: [sort()], [order()], [rank()], [min()], [max()] and [range()]
-#' are errors of class `parttime_timespan_unsupported`.  Arithmetic on it, and
+#' has no order: [sort()], [order()], [rank()], [min()], [max()], [range()],
+#' [pmin()] and [pmax()] are errors of class `parttime_timespan_unsupported`.  Arithmetic on it, and
 #' adding it to a `partial_time`, is an error of class `parttime_undefined_op`.
 #'
 #' @param x a `partial_difftime`
@@ -541,9 +541,14 @@ chooseOpsMethod.partial_difftime <- function(x, y, mx, my, cl, reverse) {
 #'
 #' @export
 Ops.partial_difftime <- function(e1, e2) {
-  # rank() orders an object by comparing its elements in base's `.gt()`
-  if (identical(sys.function(sys.parent()), get(".gt", envir = baseenv()))) {
-    stop_unordered("rank", "partial difftimes")
+  # rank() orders an object by comparing its elements in base's `.gt()`, and
+  # pmin() and pmax() by comparing them directly
+  caller <- sys.function(sys.parent())
+  callers <- c(rank = ".gt", pmin = "pmin", pmax = "pmax")
+  for (fn in names(callers)) {
+    if (identical(caller, get(callers[[fn]], envir = baseenv()))) {
+      stop_unordered(fn, "partial difftimes")
+    }
   }
   if (missing(e2)) stop_undefined_op(.Generic, e1)
   if (!.Generic %in% comparison_generics) stop_undefined_op(.Generic, e1, e2)

@@ -91,15 +91,17 @@ excluded, is the one time it starts at, as \code{==} reads it.
 A \code{partial_difftime} is printed in one unit for the vector, as a
 \code{\link[=difftime]{difftime()}} is: the unit of its smallest difference that is neither zero
 nor unbounded, by the rule of \code{difftime(units = "auto")}, until \code{\link[=units]{units()}}
-sets another.
+sets another.  \code{\link[=c]{c()}} gives the unit of its first vector with a bound to the
+whole result.  \code{\link[=diff]{diff()}} of a partial time gives the partial difftimes of
+its steps, and none where it has too few values.
 
 It compares with a \code{difftime} or another \code{partial_difftime} by \code{<}, \code{<=},
 \code{>}, \code{>=}, \code{==} and \code{!=}, which are \code{TRUE} when the relation holds for every
 pair of differences the two allow, \code{FALSE} when it holds for none, and \code{NA}
 otherwise, so that \code{\link[=definitely]{definitely()}} and \code{\link[=possibly]{possibly()}} apply.  A number has no
 unit and is not compared, and nor is anything else.  A \code{partial_difftime}
-has no order: \code{\link[=sort]{sort()}}, \code{\link[=order]{order()}}, \code{\link[=rank]{rank()}}, \code{\link[=min]{min()}}, \code{\link[=max]{max()}} and \code{\link[=range]{range()}}
-are errors of class \code{parttime_timespan_unsupported}.  Arithmetic on it, and
+has no order: \code{\link[=sort]{sort()}}, \code{\link[=order]{order()}}, \code{\link[=rank]{rank()}}, \code{\link[=min]{min()}}, \code{\link[=max]{max()}}, \code{\link[=range]{range()}},
+\code{\link[=pmin]{pmin()}} and \code{\link[=pmax]{pmax()}} are errors of class \code{parttime_timespan_unsupported}.  Arithmetic on it, and
 adding it to a \code{partial_time}, is an error of class \code{parttime_undefined_op}.
 }
 \examples{

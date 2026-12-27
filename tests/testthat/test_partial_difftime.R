@@ -373,6 +373,11 @@ test_that("a partial difftime has no order", {
   for (fn in c("min", "max", "range")) {
     expect_error(do.call(fn, list(d)), unordered(fn), fixed = TRUE, class = "parttime_timespan_unsupported")
   }
+  exact <- as.parttime("2020-03-04T10:00:00") - as.parttime("2020-03-04T08:30:00")
+  for (fn in c("pmin", "pmax")) {
+    expect_error(do.call(fn, list(d, exact)), unordered(fn), fixed = TRUE, class = "parttime_timespan_unsupported")
+    expect_error(do.call(fn, list(exact, d)), unordered(fn), fixed = TRUE, class = "parttime_timespan_unsupported")
+  }
   # timespans keep their own message
   expect_error(min(as.timespan("2020")), "order them by `start()` or `end()`.", fixed = TRUE, class = "parttime_timespan_unsupported")
 })
