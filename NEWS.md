@@ -29,6 +29,11 @@
   time and subtracting one from it, which work as before.  They stopped with
   untyped errors that differed by operator and order.
 
+* `pmin()` and `pmax()` of timespans stop with an error of class
+  `parttime_timespan_unsupported`, as `min()` and `max()` do.  They gave a
+  result that depended on the order of the arguments, as timespans have no
+  order.
+
 * Bring the tooling up to date (#59).
 * Print an unknown datetime component as `?` rather than as zero (#60).
 * Do not count an assumed UTC offset as a recorded value (#61).

@@ -44,7 +44,8 @@ end.timespan <- function(x, ...) {
 #'
 #' Two timespans can overlap, or one can hold the other, so there is no one
 #' order to sort them in.  [sort()], [order()], [xtfrm()], [rank()],
-#' [is.unsorted()], [min()], [max()] and [range()] of a `timespan` vector are
+#' [is.unsorted()], [min()], [max()], [range()], [pmin()] and [pmax()] of a
+#' `timespan` vector are
 #' errors of class
 #' `parttime_timespan_unsupported`, and so is [vctrs::vec_compare()].  Sort by
 #' [start()] or [end()], or compare timespans with `<` and the other

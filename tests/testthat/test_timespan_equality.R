@@ -200,6 +200,19 @@ test_that("is.unsorted() of timespans is the ordering error", {
   expect_identical(is.unsorted(c(x, as.timespan(NA))), NA)
 })
 
+test_that("pmin() and pmax() of timespans are the ordering error", {
+  x <- as.timespan(c("2019", "2018"))
+  y <- as.timespan(c("2018", "2019-06"))
+  for (fn in c("pmin", "pmax")) {
+    msg <- paste0(
+      "`", fn, "()` cannot order timespans, which can overlap; order them by ",
+      "`start()` or `end()`."
+    )
+    expect_error(do.call(fn, list(x, y)), msg, fixed = TRUE, class = "parttime_timespan_unsupported")
+    expect_error(do.call(fn, list(y, x)), msg, fixed = TRUE, class = "parttime_timespan_unsupported")
+  }
+})
+
 test_that("rank() of timespans is the ordering error", {
   x <- as.timespan(c("2019", "2018"))
   for (ties in c("average", "first", "last", "random", "max", "min")) {

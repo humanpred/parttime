@@ -54,8 +54,8 @@ field, as \code{<} does: \code{timespan("2019-01-01T05:00:00", "2020")} is \code
 \code{\link[=unique]{unique()}}, \code{\link[=match]{match()}} and \code{\%in\%} compare the records (see
 \link{timespan_identity}).
 
-Timespans have no order, so \code{\link[=sort]{sort()}}, \code{\link[=order]{order()}}, \code{\link[=rank]{rank()}}, \code{\link[=min]{min()}} and
-\code{\link[=max]{max()}} are errors (see \link{timespan_order}).
+Timespans have no order, so \code{\link[=sort]{sort()}}, \code{\link[=order]{order()}}, \code{\link[=rank]{rank()}}, \code{\link[=min]{min()}},
+\code{\link[=max]{max()}}, \code{\link[=pmin]{pmin()}} and \code{\link[=pmax]{pmax()}} are errors (see \link{timespan_order}).
 }
 \examples{
 x <- as.timespan("2019")

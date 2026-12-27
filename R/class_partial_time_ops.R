@@ -631,8 +631,8 @@ Ops.partial_time <- function(e1, e2) {
 #' [unique()], [match()] and `%in%` compare the records (see
 #' \link{timespan_identity}).
 #'
-#' Timespans have no order, so [sort()], [order()], [rank()], [min()] and
-#' [max()] are errors (see \link{timespan_order}).
+#' Timespans have no order, so [sort()], [order()], [rank()], [min()],
+#' [max()], [pmin()] and [pmax()] are errors (see \link{timespan_order}).
 #'
 #' @return the binary operator result of `timespan` `e1` with `e2`, a
 #'   logical vector that [definitely()] and [possibly()] also read at each
@@ -648,13 +648,14 @@ Ops.partial_time <- function(e1, e2) {
 #' @export
 Ops.timespan <- function(e1, e2) {
   # rank() and is.unsorted() order an object by comparing its elements in
-  # base's `.gt()` and `.gtn()`, which need a total order
+  # base's `.gt()` and `.gtn()`, which need a total order, and pmin() and
+  # pmax() by comparing them directly
   caller <- sys.function(sys.parent())
-  if (identical(caller, get(".gt", envir = baseenv()))) {
-    stop_unordered("rank")
-  }
-  if (identical(caller, get(".gtn", envir = baseenv()))) {
-    stop_unordered("is.unsorted")
+  callers <- c(rank = ".gt", is.unsorted = ".gtn", pmin = "pmin", pmax = "pmax")
+  for (fn in names(callers)) {
+    if (identical(caller, get(callers[[fn]], envir = baseenv()))) {
+      stop_unordered(fn)
+    }
   }
 
   f <- switch(
