@@ -427,3 +427,28 @@ test_that("a timespan whose end is before its start is the one time it starts at
   expect_pdtm(timespan(t0, t0) - t0, 0, 0, TRUE, TRUE, "secs")
   expect_pdtm(t0 - timespan(t0, t0), 0, 0, TRUE, TRUE, "secs")
 })
+
+test_that("diff() of fewer values than it steps over gives no partial difftime", {
+  for (x in list(as.parttime("2020"), as.parttime(character(0)))) {
+    expect_pdtm(diff(x), double(), double(), logical(), logical(), "secs")
+  }
+  expect_pdtm(diff(as.parttime(c("2020", "2021")), lag = 2), double(), double(), logical(), logical(), "secs")
+  # a second difference subtracts partial difftimes, however few the values
+  undefined <- "'-' is not defined for \"partial_difftime\" and \"partial_difftime\" objects"
+  expect_error(diff(as.parttime(c("2019", "2020", "2021")), differences = 2), undefined, fixed = TRUE, class = "parttime_undefined_op")
+  expect_error(diff(as.parttime("2020"), differences = 2), undefined, fixed = TRUE, class = "parttime_undefined_op")
+})
+
+test_that("c() takes the unit of the first vector with a bound", {
+  m <- as.parttime("2020-03") - as.parttime("2020-02-15")
+  b <- as.parttime("2020-03-04T10:00:00") - as.parttime("2020-03-04T08:30:00")
+  missing <- as.parttime("2020") - as.parttime(NA)
+  forever <- parttime(NA, 3, 1) - as.parttime("2020")
+  expect_identical(units(missing), "secs")
+  expect_identical(format(c(missing, m)), c(NA, "(14, 46) days"))
+  expect_identical(format(c(forever, m)), c("(.., ..) days", "(14, 46) days"))
+  expect_identical(format(c(missing, b, m)), c(NA, "1.5 hours", "(336, 1104) hours"))
+  expect_identical(units(c(m, missing)), "days")
+  expect_identical(units(c(missing, forever)), "secs")
+  expect_identical(pdtm_fields(c(missing, m))$lower, c(NA, 14 * days))
+})

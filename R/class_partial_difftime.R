@@ -50,7 +50,9 @@ methods::setClass("partial_difftime")
 #' A `partial_difftime` is printed in one unit for the vector, as a
 #' [difftime()] is: the unit of its smallest difference that is neither zero
 #' nor unbounded, by the rule of `difftime(units = "auto")`, until [units()]
-#' sets another.
+#' sets another.  [c()] gives the unit of its first vector with a bound to the
+#' whole result.  [diff()] of a partial time gives the partial difftimes of
+#' its steps, and none where it has too few values.
 #'
 #' It compares with a `difftime` or another `partial_difftime` by `<`, `<=`,
 #' `>`, `>=`, `==` and `!=`, which are `TRUE` when the relation holds for every
@@ -284,6 +286,24 @@ round_microseconds <- function(seconds) {
 
 
 #' @rdname partial_difftime
+#' @param lag,differences as for [diff()]; a `differences` above 1 subtracts
+#'   partial difftimes, which is an error of class `parttime_undefined_op`
+#' @export
+diff.partial_time <- function(x, lag = 1L, differences = 1L, ...) {
+  out <- NextMethod()
+  # diff.default() gives `x[0]` where `x` has too few values to subtract
+  if (is.partial_time(out)) {
+    if (differences > 1L) {
+      stop_undefined_op("-", new_partial_difftime(), new_partial_difftime())
+    }
+    out <- new_partial_difftime()
+  }
+  out
+}
+
+
+
+#' @rdname partial_difftime
 #' @export
 units.partial_difftime <- function(x) {
   attr(x, "units")
@@ -459,6 +479,28 @@ vec_ptype_full.partial_difftime <- function(x, ...) {
 #' @exportS3Method vctrs::vec_ptype2 partial_difftime.partial_difftime
 vec_ptype2.partial_difftime.partial_difftime <- function(x, y, ...) {
   new_partial_difftime(units = units(x))
+}
+
+#' @rdname partial_difftime
+#' @export
+c.partial_difftime <- function(...) {
+  # vctrs sees only empty prototypes when it chooses the unit, so the unit is
+  # chosen here: that of the first vector with a bound, as a vector that is
+  # all unbounded or missing has no unit of its own
+  args <- list(...)
+  pdtm <- vapply(args, is_partial_difftime, logical(1L))
+  bounded <- pdtm & vapply(args, has_unit_bound, logical(1L))
+  if (any(bounded)) {
+    to <- units(args[[which(bounded)[[1L]]]])
+    for (i in which(pdtm)) units(args[[i]]) <- to
+  }
+  do.call(vctrs::vec_c, args)
+}
+
+# whether `x` is a partial_difftime with a finite bound
+has_unit_bound <- function(x) {
+  is_partial_difftime(x) &&
+    any(is.finite(c(vctrs::field(x, "lower"), vctrs::field(x, "upper"))))
 }
 
 #' @exportS3Method vctrs::vec_cast partial_difftime.partial_difftime

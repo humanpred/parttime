@@ -2,13 +2,17 @@
 % Please edit documentation in R/class_partial_difftime.R
 \name{partial_difftime}
 \alias{partial_difftime}
+\alias{diff.partial_time}
 \alias{units.partial_difftime}
 \alias{units<-.partial_difftime}
 \alias{as.double.partial_difftime}
 \alias{format.partial_difftime}
 \alias{as.character.partial_difftime}
+\alias{c.partial_difftime}
 \title{The difference of two partial times}
 \usage{
+\method{diff}{partial_time}(x, lag = 1L, differences = 1L, ...)
+
 \method{units}{partial_difftime}(x)
 
 \method{units}{partial_difftime}(x) <- value
@@ -18,18 +22,23 @@
 \method{format}{partial_difftime}(x, ...)
 
 \method{as.character}{partial_difftime}(x, ...)
+
+\method{c}{partial_difftime}(...)
 }
 \arguments{
 \item{x}{a \code{partial_difftime}}
+
+\item{lag, differences}{as for \code{\link[=diff]{diff()}}; a \code{differences} above 1 subtracts
+partial difftimes, which is an error of class \code{parttime_undefined_op}}
+
+\item{...}{unused; an argument given here is an error of class
+\code{parttime_invalid_argument}}
 
 \item{value}{the unit to give \code{x}: one of \code{"secs"}, \code{"mins"}, \code{"hours"},
 \code{"days"} and \code{"weeks"}}
 
 \item{units}{the unit of the result, as for \code{value}; the unit of \code{x} by
 default}
-
-\item{...}{unused; an argument given here is an error of class
-\code{parttime_invalid_argument}}
 }
 \value{
 \code{units()} gives the unit of \code{x}, and \verb{units<-} \code{x} in the unit
