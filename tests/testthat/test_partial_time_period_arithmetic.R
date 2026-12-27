@@ -25,7 +25,11 @@ test_that("a period is added and subtracted in every order of the arguments", {
   )
   expect_identical(period_test_fields(x + per - per), period_test_fields(x))
 
-  expect_error(per - x, "Incompatible classes")
+  expect_error(
+    per - x,
+    "'-' is not defined for \"Period\" and \"partial_time\" objects",
+    fixed = TRUE, class = "parttime_undefined_op"
+  )
 })
 
 test_that("adding days, hours, minutes and seconds agrees with POSIXct arithmetic", {

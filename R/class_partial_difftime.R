@@ -399,26 +399,6 @@ methods::setMethod(
   function(tim, ...) as_exact_difftime(tim, ...)
 )
 
-# A partial_difftime has no operator with a lubridate Period, Duration or
-# Interval.  Without these methods lubridate's own methods, for any class on
-# the other side, are reached first, and they stop with untyped errors that
-# differ by operator and order.
-for (lubridate_class in c("Period", "Duration", "Interval")) {
-  for (group in c("Arith", "Compare", "Logic")) {
-    methods::setMethod(
-      group,
-      methods::signature("partial_difftime", lubridate_class),
-      function(e1, e2) stop_undefined_op(.Generic, e1, e2)
-    )
-    methods::setMethod(
-      group,
-      methods::signature(lubridate_class, "partial_difftime"),
-      function(e1, e2) stop_undefined_op(.Generic, e1, e2)
-    )
-  }
-}
-rm(lubridate_class, group)
-
 as_exact_difftime <- function(tim, ...) {
   check_no_dots(list(...), "as.difftime")
   lo <- vctrs::field(tim, "lower")
