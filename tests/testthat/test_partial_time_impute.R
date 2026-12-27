@@ -443,8 +443,9 @@ test_that("the way a recorded day is kept cannot be chosen through `...`", {
   expect_identical(ymd(with_placeholder_year(impute_time_max(leap))), c(9996, 2, 29))
   expect_error(
     impute_time(leap, "2019-01-01", .fit_day = "later"),
-    class = "parttime_impute_day_conflict"
+    "`.fit_day` is not an argument", fixed = TRUE, class = "parttime_invalid_argument"
   )
+  expect_error(impute_time(leap, "2019-01-01"), class = "parttime_impute_day_conflict")
   # the matrix method keeps the day as the partial_time method does
   m <- vctrs::field(leap, "pttm_mat")
   expect_identical(unname(with_placeholder_year(impute_time_max(m))[1, c("year", "month", "day")]), c(9996, 2, 29))
@@ -542,4 +543,51 @@ test_that("the steps of every fit of a recorded day are defined", {
   expect_identical(fit_steps("later"), rep_len(1:12, 24))
   expect_identical(fit_steps("earlier"), rep_len(-(1:12), 24))
   expect_identical(fit_steps("nearest"), as.integer(rbind(1:12, -(1:12))))
+})
+
+test_that("impute_time() and impute_date() refuse what they do not use", {
+  x <- parttime(2001)
+  m <- vctrs::field(x, "pttm_mat")
+  fields <- c("year", "month", "day", "hour", "min", "sec", "tzhour")
+  not_field <- paste0(
+    " to `impute_time()` or `impute_date()`, whose `...` takes only the fields ",
+    "to impute: \"year\", \"month\", \"day\", \"hour\", \"min\", \"sec\" and \"tzhour\"."
+  )
+  bogus <- paste0("`bogus` is not an argument of these functions and cannot be given", not_field)
+  unnamed <- paste0("An argument without a name cannot be given", not_field)
+  with_time <- paste0(
+    " to `impute_time()` or `impute_date()` with a `time`, which gives the ",
+    "fields to impute; give either a `time` or fields, such as `impute_time(x, month = 1)`."
+  )
+  callers <- list(
+    impute_time = function(...) impute_time(...),
+    impute_date = function(...) impute_date(...)
+  )
+  for (nm in names(callers)) {
+    f <- callers[[nm]]
+    for (input in list(x, m, "2001", as.POSIXct("2001-06-01", tz = "UTC"))) {
+      # an argument that is not a field, with or without a time
+      expect_error(f(input, "2000-01-01", bogus = 1), bogus, fixed = TRUE, class = "parttime_invalid_argument", info = nm)
+      expect_error(f(input, month = 4, bogus = 1), bogus, fixed = TRUE, class = "parttime_invalid_argument", info = nm)
+      # an unnamed argument past `time` and `tz`, which it fills first
+      expect_error(f(input, "2000-01-01", 0, 1), unnamed, fixed = TRUE, class = "parttime_invalid_argument", info = nm)
+      # a field given with a time
+      for (field in fields) {
+        args <- stats::setNames(list(input, "2000-01-01", 4), c("x", "time", field))
+        expect_error(
+          do.call(f, args), paste0("The field `", field, "` cannot be given", with_time),
+          fixed = TRUE, class = "parttime_invalid_argument", info = paste(nm, field)
+        )
+      }
+    }
+  }
+  # an unnamed argument fills `time`, so given with a field it is a time
+  expect_error(impute_time(x, month = 4, "2000-01-01"), "^The field `month` cannot be given", class = "parttime_invalid_argument")
+  # the fields and arguments they use still work
+  ymd <- function(y) unname(vctrs::field(y, "pttm_mat")[1, 1:6])
+  expect_identical(ymd(impute_time(x, month = 4, day = 2, hour = 3, min = 4, sec = 5, tzhour = 1)), c(2001, 4, 2, 3, 4, 5))
+  expect_identical(ymd(impute_date(x, month = 4, day = 2)), c(2001, 4, 2, NA, NA, NA))
+  expect_identical(ymd(impute_date(x, "2000-04-02", "+0100", up_to = "year")), c(2001, 4, 2, NA, NA, NA))
+  expect_identical(ymd(impute_time(x, "2000-04-02T03:04:05", tz = 0, res = "min")), c(2001, 4, 2, 3, 4, NA))
+  expect_identical(unname(impute_time(m, month = 4)[1, 1:3]), c(2001, 4, NA))
 })

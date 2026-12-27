@@ -605,9 +605,12 @@
   `impute_date_*()` functions now give an error of class
   `parttime_invalid_argument` for a field or any other argument in `...`, which
   they used to ignore: `impute_time_min(x, month = 4)` imputed January.  Use
-  `impute_time()` to impute given fields.  `impute_time()` given neither a
-  `time` nor a field gives an error of the same class in place of R's error
-  for a missing argument.
+  `impute_time()` to impute given fields.  `impute_time()` and
+  `impute_date()` give an error of the same class for an argument in `...`
+  that is not a field, named or not, and for a field given with a `time`,
+  which they used to ignore: `impute_time("2019", "2001-01-01", month = 4)` imputed
+  January.  `impute_time()` given neither a `time` nor a field gives an error
+  of the same class in place of R's error for a missing argument.
 
 # parttime 0.1.2
 

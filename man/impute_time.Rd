@@ -93,13 +93,15 @@ second: a value left with an unknown field, as \code{impute_date()} leaves the
 time of day, keeps an unknown offset unknown.  A recorded offset is
 always kept.}
 
-\item{...}{additional individual named fields to impute. Can be one of
-"year", "month", "day", "hour", "min", "sec", "tzhour".  The
+\item{...}{for \code{impute_time()} and \code{impute_date()} with no \code{time}, named
+fields to impute: any of "year", "month", "day", "hour", "min", "sec" and
+"tzhour".  A field given with a \code{time}, and any argument that is not a
+field, named or not, is an error of class \code{parttime_invalid_argument}, as
+is \code{impute_time()} given neither a \code{time} nor a field.  The
 \code{impute_time_min()}, \code{impute_time_max()} and \code{impute_time_mid()} families
 impute from their own time, so a \code{time}, a field or any other argument
-given to them in \code{...} is an error of class \code{parttime_invalid_argument};
-use \code{impute_time()} to impute given fields.  \code{impute_time()} given neither
-a \code{time} nor a field is an error of the same class.}
+given to them in \code{...} is an error of the same class; use \code{impute_time()}
+to impute given fields.}
 
 \item{res}{the last field to impute: one of \code{"year"}, \code{"month"}, \code{"day"},
 \code{"hour"}, \code{"min"}, \code{"sec"} and \code{"tzhour"}, or \code{NULL} to impute every
