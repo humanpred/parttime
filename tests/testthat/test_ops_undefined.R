@@ -17,8 +17,11 @@ test_that("an operator a partial_time does not define stops once and names it", 
 
   # a warning raised before the error is an error here, with another message
   withr::local_options(warn = 2)
+  # `-` gives a partial_difftime with a value read as a partial time
+  subtracts <- c("partial_time", "Date", "POSIXct", "character")
   for (type in names(others)) {
-    for (op in arith_and_logic_ops) {
+    ops <- setdiff(arith_and_logic_ops, if (type %in% subtracts) "-")
+    for (op in ops) {
       expect_error(
         do.call(op, list(x, others[[type]])),
         undefined_op_message(op, "partial_time", type),
@@ -49,13 +52,12 @@ test_that("a unary operator on a partial_time stops once and names it", {
   }
 })
 
-test_that("diff() of a partial_time stops on the subtraction it needs", {
+test_that("diff() of a partial_time gives the partial difftimes of its steps", {
   withr::local_options(warn = 2)
-  expect_error(
-    diff(as.parttime(c("2019", "2021"))),
-    undefined_op_message("-", "partial_time", "partial_time"),
-    fixed = TRUE
-  )
+  d <- diff(as.parttime(c("2019", "2021", "2021-06")))
+  expect_s3_class(d, "partial_difftime")
+  expect_identical(vctrs::field(d, "lower"), c(366, -214) * 86400)
+  expect_identical(vctrs::field(d, "upper"), c(1096, 181) * 86400)
 })
 
 test_that("an undefined operator stops for degenerate partial_time values too", {
@@ -68,8 +70,8 @@ test_that("an undefined operator stops for degenerate partial_time values too", 
   withr::local_options(warn = 2)
   for (how in names(values)) {
     expect_error(
-      values[[how]] - values[[how]],
-      undefined_op_message("-", "partial_time", "partial_time"),
+      values[[how]] * values[[how]],
+      undefined_op_message("*", "partial_time", "partial_time"),
       fixed = TRUE,
       info = how
     )
@@ -93,7 +95,11 @@ test_that("an operator a timespan does not define stops once and names it", {
   withr::local_options(warn = 2)
   for (type in names(others)) {
     # two timespans have `==` and `!=`; anything else beside a timespan does not
-    ops <- c(arith_and_logic_ops, if (type != "timespan") c("==", "!="))
+    # two timespans have `-` too
+    ops <- c(
+      setdiff(arith_and_logic_ops, if (type == "timespan") "-"),
+      if (type != "timespan") c("==", "!=")
+    )
     for (op in ops) {
       expect_error(
         do.call(op, list(ts, others[[type]])),

@@ -62,6 +62,14 @@ reference:
   - starts_with("definitely")
   - starts_with("possibly")
   - "[.partial_time_logical"
+- title: Differences
+  desc: >
+    The difference of two partial times, a range of durations
+  contents:
+  - partial_difftime
+  - lower
+  - is_partial_difftime
+  - as.difftime,partial_difftime-method
 - title: Imputation
   contents:
   - starts_with("impute")

@@ -497,12 +497,14 @@ chooseOpsMethod.timespan <- chooseOpsMethod.partial_time
 #' @param e2 objects
 #'
 #' @details
-#' Only the six comparison operators are defined. `==` and `!=` compare the
+#' The six comparison operators and `-` are defined. `==` and `!=` compare the
 #' fields of the two values; for `<`, `<=`, `>` and `>=` the values are first
-#' converted to timespans. Every other operator, such as `-`, `+` with a number
-#' or a unary `-`, stops with an error that names the operator and the classes
-#' of its operands, and so does [diff()], which subtracts. Adding a lubridate
-#' `Period` has a method of its own.
+#' converted to timespans.  `x - y` gives the range of differences between the
+#' times the two can denote, a \link{partial_difftime}, and so does [diff()].
+#' Every other operator, such as `+` with a number or a unary `-`, stops with
+#' an error of class `parttime_undefined_op` that names the operator and the
+#' classes of its operands, as `-` does with a number.  Adding a lubridate
+#' `Period`, or subtracting one, has a method of its own.
 #'
 #' `<`, `<=`, `>` and `>=` answer for every time the two values can denote: an
 #' unknown field can be anything in its range, an unknown year any year at all,
@@ -560,6 +562,7 @@ chooseOpsMethod.timespan <- chooseOpsMethod.partial_time
 #' @export
 Ops.partial_time <- function(e1, e2) {
   if (missing(e2)) stop_undefined_op(.Generic, e1)
+  if (identical(.Generic, "-")) return(subtract_or_stop(e1, e2))
   if (!.Generic %in% comparison_generics) stop_undefined_op(.Generic, e1, e2)
 
   x1 <- comparable_parttime(e1)
@@ -592,6 +595,10 @@ Ops.partial_time <- function(e1, e2) {
 #' @param e2 objects
 #'
 #' @details
+#' `-` between two timespans, or a timespan and a `partial_time`, gives the
+#' range of differences between the times they hold, a
+#' \link{partial_difftime}.
+#'
 #' The six comparison operators are defined, and only between two timespans:
 #' `==` and `!=`, like `<`, refuse a `partial_time`, text, a `Date`, a
 #' date-time, a bare `NA` or a number on either side.  The two timespans are
@@ -644,10 +651,10 @@ Ops.timespan <- function(e1, e2) {
   # base's `.gt()` and `.gtn()`, which need a total order
   caller <- sys.function(sys.parent())
   if (identical(caller, get(".gt", envir = baseenv()))) {
-    stop_timespan_unordered("rank")
+    stop_unordered("rank")
   }
   if (identical(caller, get(".gtn", envir = baseenv()))) {
-    stop_timespan_unordered("is.unsorted")
+    stop_unordered("is.unsorted")
   }
 
   f <- switch(
@@ -662,6 +669,7 @@ Ops.timespan <- function(e1, e2) {
   )
 
   if (missing(e2)) stop_undefined_op(.Generic, e1)
+  if (identical(.Generic, "-")) return(subtract_or_stop(e1, e2))
   if (is.null(f) || !is_timespan(e1) || !is_timespan(e2)) {
     stop_undefined_op(.Generic, e1, e2)
   }

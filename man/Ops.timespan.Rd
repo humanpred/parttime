@@ -20,6 +20,10 @@ field.  See Details for more information on operator behaviors.
 Handler for Ops generics for timespan objects
 }
 \details{
+\code{-} between two timespans, or a timespan and a \code{partial_time}, gives the
+range of differences between the times they hold, a
+\link{partial_difftime}.
+
 The six comparison operators are defined, and only between two timespans:
 \code{==} and \code{!=}, like \code{<}, refuse a \code{partial_time}, text, a \code{Date}, a
 date-time, a bare \code{NA} or a number on either side.  The two timespans are

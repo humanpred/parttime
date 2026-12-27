@@ -10,6 +10,19 @@
   `subclass` argument of `pillar::new_pillar_shaft()`. pillar 1.4.0 or later is
   now required. (@billdenney)
 
+* Subtracting one partial time from another gives a `partial_difftime`, the
+  range of differences between the times the two can denote:
+  `as.parttime("2020-03") - as.parttime("2020-02-15")` is `(14, 46) days`
+  (#42).  A `Date`, a `POSIXct` or text on either side is read as a partial
+  time, and timespans subtract by the times they hold; `diff()` of a partial
+  time works the same way, where it was an error.  An unknown year leaves the
+  difference unbounded, and an unknown UTC offset is read at the assumed
+  offset, or as -12:00 to +14:00 where none is assumed.  `units()`,
+  `as.numeric(units =)`, `lower()`, `upper()` and `as.difftime()` read it, and
+  it compares with a `difftime` as an uncertain logical that `definitely()`
+  and `possibly()` resolve.  It has no order, and arithmetic on it is an error
+  of class `parttime_undefined_op`.
+
 * Bring the tooling up to date (#59).
 * Print an unknown datetime component as `?` rather than as zero (#60).
 * Do not count an assumed UTC offset as a recorded value (#61).

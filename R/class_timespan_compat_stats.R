@@ -79,14 +79,14 @@ NULL
 #' @rdname timespan_order
 #' @export
 xtfrm.timespan <- function(x) {
-  stop_timespan_unordered("xtfrm")
+  stop_unordered("xtfrm")
 }
 
 #' @rdname timespan_order
 #' @importFrom vctrs vec_proxy_compare
 #' @export
 vec_proxy_compare.timespan <- function(x, ...) {
-  stop_timespan_unordered("vec_proxy_compare")
+  stop_unordered("vec_proxy_compare")
 }
 
 #' @rdname timespan_order
@@ -103,26 +103,28 @@ vec_proxy_order.timespan <- function(x, ...) {
 #' @rdname timespan_order
 #' @export
 min.timespan <- function(x, ..., na.rm = FALSE) {
-  stop_timespan_unordered("min")
+  stop_unordered("min")
 }
 
 #' @rdname timespan_order
 #' @export
 max.timespan <- function(x, ..., na.rm = FALSE) {
-  stop_timespan_unordered("max")
+  stop_unordered("max")
 }
 
 #' @rdname timespan_order
 #' @export
 range.timespan <- function(x, ..., na.rm = FALSE) {
-  stop_timespan_unordered("range")
+  stop_unordered("range")
 }
 
-stop_timespan_unordered <- function(fn) {
+# Stop for ordering `what`, timespans or partial difftimes, which can overlap
+stop_unordered <- function(fn, what = "timespans") {
+  by <- if (what == "timespans") "`start()` or `end()`" else "`lower()` or `upper()`"
   stop(errorCondition(
     paste0(
-      "`", fn, "()` cannot order timespans, which can overlap; order them by ",
-      "`start()` or `end()`."
+      "`", fn, "()` cannot order ", what, ", which can overlap; order them by ",
+      by, "."
     ),
     class = c("parttime_timespan_unsupported", "parttime_error")
   ))
