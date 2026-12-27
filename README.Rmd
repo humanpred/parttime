@@ -258,8 +258,9 @@ tibble(dates = iso8601_dates) %>%
 
 ## Summary
 
-The `partial_time` class is pretty complete. The `timespan` and
-`partial_difftime` classes are still under construction!
+The `partial_time` class is pretty complete. The `partial_difftime` class,
+the difference of two partial times, can be made, read and compared; arithmetic
+on it is still to come. The `timespan` class is still under construction!
 
 ## In-development :construction:
 
@@ -277,17 +278,18 @@ The `partial_time` class is pretty complete. The `timespan` and
 |:ballot_box_with_check:|`partial_time`|`format`|format as character|
 |:ballot_box_with_check:|`partial_time`|`<vctrs>`|misc `vctrs` functions|
 |:ballot_box_with_check:|`partial_time`|`<pillar>`|misc `pillar` functions|
-|:black_square_button:|`partial_difftime`|`difftime`|create `partial_difftime`|
-|:black_square_button:|`partial_difftime`|`as.difftime`|cast to `partial_difftime`|
-|:black_square_button:|`partial_difftime`|`>`,`<`,`<=`,`>=`|comparison operators|
-|:black_square_button:|`partial_difftime`|`possibly`,`definitely`|uncertainty resolvers|
-|:black_square_button:|`partial_difftime`|`==`,`!=`|equivalence operators|
-|:black_square_button:|`partial_difftime`|`min`,`max`,`pmin`,`pmax`|partial difftime extremes|
-|:black_square_button:|`partial_difftime`|`print`|printing|
-|:black_square_button:|`partial_difftime`|`format`|format as character|
-|:black_square_button:|`partial_difftime`|`<vctrs>`|misc `vctrs` functions|
-|:black_square_button:|`partial_difftime`|`<pillar>`|misc `pillar` functions|
-|:black_square_button:||``` `-`(partial_time, partial_difftime) ```|subraction|
-|:black_square_button:||``` `-`(partial_time, partial_time) ```|subraction|
-|:black_square_button:||``` `-`(partial_difftime, partial_difftime) ```|subraction|
-|:black_square_button:||``` `-`(partial_difftime, partial_difftime) ```|addition|
+|:ballot_box_with_check:|`partial_difftime`|``` `-`(partial_time, partial_time) ```|create `partial_difftime`|
+|:ballot_box_with_check:|`partial_difftime`|`as.difftime`|cast an exact `partial_difftime` to `difftime`|
+|:ballot_box_with_check:|`partial_difftime`|`lower`,`upper`|ends of the range|
+|:ballot_box_with_check:|`partial_difftime`|`units`,`as.numeric`|units|
+|:ballot_box_with_check:|`partial_difftime`|`>`,`<`,`<=`,`>=`|comparison operators|
+|:ballot_box_with_check:|`partial_difftime`|`possibly`,`definitely`|uncertainty resolvers|
+|:ballot_box_with_check:|`partial_difftime`|`==`,`!=`|equivalence operators|
+|:no_entry_sign:|`partial_difftime`|`min`,`max`,`pmin`,`pmax`|an error: a partial difftime has no order|
+|:ballot_box_with_check:|`partial_difftime`|`print`|printing|
+|:ballot_box_with_check:|`partial_difftime`|`format`|format as character|
+|:ballot_box_with_check:|`partial_difftime`|`<vctrs>`|misc `vctrs` functions|
+|:ballot_box_with_check:|`partial_difftime`|`<pillar>`|misc `pillar` functions|
+|:black_square_button:||``` `-`(partial_time, partial_difftime) ```|subtraction|
+|:black_square_button:||``` `-`(partial_difftime, partial_difftime) ```|subtraction|
+|:black_square_button:||``` `+`(partial_difftime, partial_difftime) ```|addition|
