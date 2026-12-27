@@ -457,3 +457,30 @@ test_that("c() takes the unit of the first vector with a bound", {
   expect_identical(units(c(missing, forever)), "secs")
   expect_identical(pdtm_fields(c(missing, m))$lower, c(NA, 14 * days))
 })
+
+test_that("no operator is defined with a lubridate Period, Duration or Interval, in either order", {
+  d <- as.parttime("2020") - as.parttime("2019")
+  others <- list(
+    Period = lubridate::days(1),
+    Duration = lubridate::ddays(1),
+    Interval = lubridate::interval(
+      as.POSIXct("2020-01-01", tz = "UTC"), as.POSIXct("2020-02-01", tz = "UTC")
+    )
+  )
+  ops <- c("+", "-", "*", "/", "^", "%%", "%/%", "==", "!=", "<", "<=", ">", ">=", "&", "|")
+  withr::local_options(warn = 2)
+  for (type in names(others)) {
+    for (op in ops) {
+      expect_error(
+        do.call(op, list(d, others[[type]])),
+        sprintf("'%s' is not defined for \"partial_difftime\" and \"%s\" objects", op, type),
+        fixed = TRUE, class = "parttime_undefined_op", info = paste("pdtm", op, type)
+      )
+      expect_error(
+        do.call(op, list(others[[type]], d)),
+        sprintf("'%s' is not defined for \"%s\" and \"partial_difftime\" objects", op, type),
+        fixed = TRUE, class = "parttime_undefined_op", info = paste(type, op, "pdtm")
+      )
+    }
+  }
+})
