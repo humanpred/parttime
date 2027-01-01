@@ -57,6 +57,6 @@ fields <- cbind(
   hour = NA, min = NA, sec = NA, tzhour = 0
 )
 as.parttime(fields)
-#> <partial_time<YMDhms+tz>[2]> 
+#> <partial_time<YMDhmsZ>[2]> 
 #> [1] "2019-03-04" "2020"       
 ```

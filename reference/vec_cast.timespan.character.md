@@ -1,12 +1,18 @@
-# Cast partial time to timespan, representing uncertainty as a range
+# Cast text to a timespan
 
-Cast partial time to timespan, representing uncertainty as a range
+Cast text to a timespan
 
 ## Usage
 
 ``` r
 # S3 method for class 'timespan.character'
-vec_cast(x, to, ..., format = parse_iso8601_datetime_as_timespan)
+vec_cast(
+  x,
+  to,
+  ...,
+  format = parse_iso8601_datetime_as_timespan,
+  on.na = "warning"
+)
 ```
 
 ## Arguments
@@ -27,13 +33,19 @@ vec_cast(x, to, ..., format = parse_iso8601_datetime_as_timespan)
 
 - format:
 
-  a `function` or `character` value. If a `function`, it should accept a
-  character vector and return a matrix of parttime components. If a
-  `character` it should provide a regular exprssion which contains
-  capture groups for each of the parttime components. See
-  [parse_to_parttime_matrix](https://humanpred.github.io/parttime/reference/parse_parttime.md)'s
-  `regex` parameter for more details.
+  a `function` used to read a character `x`. It accepts a character
+  vector and returns the timespans it denotes, either as a `timespan`
+  vector or as the array that
+  [`timespan()`](https://humanpred.github.io/parttime/reference/timespan.md)
+  describes. The default reads ISO 8601 date-times.
+
+- on.na:
+
+  a `function` used to signal a condition for new `NA` values introduced
+  by coercion, a `character` value among `"error"`, `"warning"` or
+  `"suppress"` (for silencing messages) or `NULL` equivalent to
+  `"suppress"`.
 
 ## Value
 
-A `partial_timespan` vector
+A `timespan` vector

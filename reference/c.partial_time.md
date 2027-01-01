@@ -44,9 +44,9 @@ and the other functions built on vctrs refuse to combine a
 
 ``` r
 c(as.parttime("2015-04"), as.parttime("2016-08-01"))
-#> <partial_time<YMDhms+tz>[2]> 
+#> <partial_time<YMDhmsZ>[2]> 
 #> [1] "2015-04"    "2016-08-01" 
 c(as.parttime("2015-04"), "2016-08-01", as.Date("2017-01-01"))
-#> <partial_time<YMDhms+tz>[3]> 
+#> <partial_time<YMDhmsZ>[3]> 
 #> [1] "2015-04"    "2016-08-01" "2017-01-01" 
 ```

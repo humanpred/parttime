@@ -110,26 +110,26 @@ x <- as.parttime(c("2019", "2018", "2019-02", "2018-03"))
 
 # the month of "2019" is unknown, so it may be later than February 2019
 max(x)
-#> <partial_time<YMDhms+tz>[1]> 
+#> <partial_time<YMDhmsZ>[1]> 
 #> [1] "2019" 
 # and that of "2018" may be earlier than March 2018
 min(x)
-#> <partial_time<YMDhms+tz>[1]> 
+#> <partial_time<YMDhmsZ>[1]> 
 #> [1] "2018" 
 range(x)
-#> <partial_time<YMDhms+tz>[2]> 
+#> <partial_time<YMDhmsZ>[2]> 
 #> [1] "2018" "2019" 
 
 # setting unknown fields aside
 max(x, na.rm = TRUE, na.warn = FALSE)
-#> <partial_time<YMDhms+tz>[1]> 
+#> <partial_time<YMDhmsZ>[1]> 
 #> [1] "2019-02" 
 min(x, na.rm = TRUE, na.warn = FALSE)
-#> <partial_time<YMDhms+tz>[1]> 
+#> <partial_time<YMDhmsZ>[1]> 
 #> [1] "2018-03" 
 
 # 23:00-05:00 is 04:00 in UTC on the next day
 max(as.parttime(c("2020-01-01T03:00Z", "2019-12-31T23:00-05:00")))
-#> <partial_time<YMDhms+tz>[1]> 
+#> <partial_time<YMDhms-05:00>[1]> 
 #> [1] "2019-12-31 23:00-05:00" 
 ```

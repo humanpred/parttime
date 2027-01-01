@@ -20,4 +20,4 @@ start(x, ...)
 
 ## Value
 
-The starting `partial_time` of a `partial_timespan` object.
+The starting `partial_time` of a `timespan` object.

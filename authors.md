@@ -12,13 +12,13 @@
 Source:
 [`DESCRIPTION`](https://github.com/humanpred/parttime/blob/main/DESCRIPTION)
 
-Kelkhoff D, Denney B (2026). *parttime: Partial Datetime Handling*. R
+Kelkhoff D, Denney B (2027). *parttime: Partial Datetime Handling*. R
 package version 0.1.2.9001, <https://humanpred.github.io/parttime/>.
 
     @Manual{,
       title = {parttime: Partial Datetime Handling},
       author = {Doug Kelkhoff and Bill Denney},
-      year = {2026},
+      year = {2027},
       note = {R package version 0.1.2.9001},
       url = {https://humanpred.github.io/parttime/},
     }

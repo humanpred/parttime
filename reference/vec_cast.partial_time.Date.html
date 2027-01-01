@@ -103,7 +103,7 @@ mixture of precisions can be restored to the partial values it came from.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="as.parttime.html">as.parttime</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2001-01-01"</span>, <span class="cn">NA</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;partial_time&lt;<span style="color: #949494;">YMD</span><span style="color: #BB0000;">hms</span><span style="color: #949494;">+tz</span>&gt;[2]&gt; </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;partial_time&lt;<span style="color: #949494;">YMD</span><span style="color: #BB0000;">hms</span><span style="color: #949494;">Z</span>&gt;[2]&gt; </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2001<span style="color: #949494;">-0</span>1<span style="color: #949494;">-0</span>1" <span style="color: #BB0000;">NA</span>           </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># the second value was collected to the month, so its day was never observed</span></span></span>
@@ -111,7 +111,7 @@ mixture of precisions can be restored to the partial values it came from.</p>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2001-01-15"</span>, <span class="st">"2001-02-01"</span><span class="op">)</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  missing_day <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;partial_time&lt;YM<span style="color: #949494;">D</span><span style="color: #BB0000;">hms</span>+tz&gt;[2]&gt; </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;partial_time&lt;YM<span style="color: #949494;">D</span><span style="color: #BB0000;">hms</span>Z&gt;[2]&gt; </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2001<span style="color: #949494;">-0</span>1<span style="color: #949494;">-</span>15" "2001<span style="color: #949494;">-0</span>2"    </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

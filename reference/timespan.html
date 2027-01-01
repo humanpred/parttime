@@ -55,14 +55,16 @@
 
 
 <dt id="arg-inclusive">inclusive<a class="anchor" aria-label="anchor" href="#arg-inclusive"></a></dt>
-<dd><p>vector or matrix of logicals where each row is composed of
-two logical values indicating whether the timespan start and end are
-inclusive respectively</p></dd>
+<dd><p>whether each timespan includes its start and its end.
+Either a logical vector of length two, the start and then the end, which
+is used for every timespan; or a logical matrix with two columns, the
+start and then the end, and one row for each timespan (a matrix of one row
+is used for every timespan). Missing values are not allowed.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>partial_timespan</code> object. See Details for further information.</p>
+    <p>A <code>timespan</code> object. See Details for further information.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -72,12 +74,36 @@ possibility that their start and end might not be fully known. The start and
 end are represented similarly to <code>partial_time</code> objects, and represent a
 lower and upper bound for the timespan, and may be either inclusive or
 exclusive.</p>
-<p>Internally, <code>partial_timespan</code> objects are represented as a three-dimensional
+<p>Internally, <code>timespan</code> objects are represented as a three-dimensional
 array of partial time fields, with an added column representing whether each
 time is inclusive or exclusive. You may inspect this representation using
 <code>vctrs::field(&lt;tmspn&gt;, "tmspn_arr")</code>.</p>
+<p>A timespan whose end is before its start is an error. The two are compared
+as partial times are compared with <code>&lt;</code>, so the end is before the start only
+when that holds for every time the two values can denote:
+<code>timespan("2020", "2019")</code> is refused, while <code>timespan("2019-06", "2019")</code>
+is kept, because a time in 2019 can be after one in June 2019. A timespan
+with a missing start or end is kept, as is one whose start and end are the
+same time.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">timespan</span><span class="op">(</span><span class="st">"2019"</span>, <span class="st">"2020"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;timespan[1]&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] <span style="color: #949494;">[</span>2019 <span style="color: #949494;">—</span> 2020<span style="color: #949494;">)</span> </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># one row of `inclusive` for each timespan</span></span></span>
+<span class="r-in"><span><span class="fu">timespan</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2019"</span>, <span class="st">"2020"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2020"</span>, <span class="st">"2021"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  inclusive <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="cn">FALSE</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;timespan[2]&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] <span style="color: #949494;">[</span>2019 <span style="color: #949494;">—</span> 2020<span style="color: #949494;">)</span> <span style="color: #949494;">[</span>2020 <span style="color: #949494;">—</span> 2021<span style="color: #949494;">]</span> </span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

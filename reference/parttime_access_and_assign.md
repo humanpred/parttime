@@ -177,11 +177,11 @@ tz(x)
 
 month(x) <- 13
 x
-#> <partial_time<YMDhms+tz>[2]> 
+#> <partial_time<YMDhmsZ>[2]> 
 #> [1] "2020-01-31 10:20:30" "2020-01"             
 
 day(x) <- NA
 x
-#> <partial_time<YMDhms+tz>[2]> 
+#> <partial_time<YMDhmsZ>[2]> 
 #> [1] "2020-01-?? 10:20:30" "2020-01"             
 ```

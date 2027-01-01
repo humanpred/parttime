@@ -56,7 +56,10 @@ of a minute is passed down to the field below.</p>
 
 
 <dl><dt id="arg-fmat">fmat<a class="anchor" aria-label="anchor" href="#arg-fmat"></a></dt>
-<dd><p>a fields matrix as part of a partial_time or partial_difftime</p></dd>
+<dd><p>the field matrix of a <code>partial_time</code>, or the difference of two
+such matrices: a numeric matrix with a column for each of <code>year</code>, <code>month</code>,
+<code>day</code>, <code>hour</code>, <code>min</code> and <code>sec</code>.  Any other column, such as <code>tzhour</code>, is
+returned as it is.</p></dd>
 
 
 <dt id="arg-days">days<a class="anchor" aria-label="anchor" href="#arg-days"></a></dt>
@@ -96,7 +99,8 @@ and a fraction in the year or the month are not checked.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># example with difftimes (when you only care about days of change)</span></span></span>
+<span class="r-in"><span><span class="co"># the difference of the fields of two values (when you only care about days</span></span></span>
+<span class="r-in"><span><span class="co"># of change)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="as.parttime.html">as.parttime</a></span><span class="op">(</span><span class="st">"2019-06-23 04:33:21.123"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="as.parttime.html">as.parttime</a></span><span class="op">(</span><span class="st">"2018-02-08 12:59:28.987"</span><span class="op">)</span></span></span>

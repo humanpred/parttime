@@ -60,14 +60,14 @@ first does that itself; see
 ``` r
 x <- as.parttime(c("2019", "2020-02"))
 vctrs::vec_c(x, as.Date("2022-05-06"))
-#> <partial_time<YMDhms+tz>[3]> 
+#> <partial_time<YMDhmsZ>[3]> 
 #> [1] "2019"       "2020-02"    "2022-05-06" 
 vctrs::vec_c(as.Date("2022-05-06"), x)
-#> <partial_time<YMDhms+tz>[3]> 
+#> <partial_time<YMDhmsZ>[3]> 
 #> [1] "2022-05-06" "2019"       "2020-02"    
 
 # text is converted first
 vctrs::vec_c(x, as.parttime("2021-03-04"))
-#> <partial_time<YMDhms+tz>[3]> 
+#> <partial_time<YMDhmsZ>[3]> 
 #> [1] "2019"       "2020-02"    "2021-03-04" 
 ```

@@ -1,6 +1,6 @@
-# Check if elements of a partial time vector is NA
+# Check if elements of a timespan vector are NA
 
-Check if elements of a partial time vector is NA
+Check if elements of a timespan vector are NA
 
 ## Usage
 
@@ -13,7 +13,7 @@ is.na(x, ...)
 
 - x:
 
-  partial_time vector to test
+  timespan vector to test
 
 - ...:
 
@@ -21,5 +21,5 @@ is.na(x, ...)
 
 ## Value
 
-A logical vector indicating whether each element in the
-`partial_timespan` vector is `NA`.
+A logical vector indicating whether each element in the `timespan`
+vector is `NA`.

@@ -20,4 +20,4 @@ end(x, ...)
 
 ## Value
 
-The ending `partial_time` of a `partial_timespan` object.
+The ending `partial_time` of a `timespan` object.

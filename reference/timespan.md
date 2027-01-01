@@ -20,13 +20,15 @@ timespan(start, end, inclusive = c(TRUE, FALSE))
 
 - inclusive:
 
-  vector or matrix of logicals where each row is composed of two logical
-  values indicating whether the timespan start and end are inclusive
-  respectively
+  whether each timespan includes its start and its end. Either a logical
+  vector of length two, the start and then the end, which is used for
+  every timespan; or a logical matrix with two columns, the start and
+  then the end, and one row for each timespan (a matrix of one row is
+  used for every timespan). Missing values are not allowed.
 
 ## Value
 
-A `partial_timespan` object. See Details for further information.
+A `timespan` object. See Details for further information.
 
 ## Details
 
@@ -37,7 +39,32 @@ start and end are represented similarly to `partial_time` objects, and
 represent a lower and upper bound for the timespan, and may be either
 inclusive or exclusive.
 
-Internally, `partial_timespan` objects are represented as a
-three-dimensional array of partial time fields, with an added column
-representing whether each time is inclusive or exclusive. You may
-inspect this representation using `vctrs::field(<tmspn>, "tmspn_arr")`.
+Internally, `timespan` objects are represented as a three-dimensional
+array of partial time fields, with an added column representing whether
+each time is inclusive or exclusive. You may inspect this representation
+using `vctrs::field(<tmspn>, "tmspn_arr")`.
+
+A timespan whose end is before its start is an error. The two are
+compared as partial times are compared with `<`, so the end is before
+the start only when that holds for every time the two values can denote:
+`timespan("2020", "2019")` is refused, while
+`timespan("2019-06", "2019")` is kept, because a time in 2019 can be
+after one in June 2019. A timespan with a missing start or end is kept,
+as is one whose start and end are the same time.
+
+## Examples
+
+``` r
+timespan("2019", "2020")
+#> <timespan[1]>
+#> [1] [2019 — 2020) 
+
+# one row of `inclusive` for each timespan
+timespan(
+  c("2019", "2020"),
+  c("2020", "2021"),
+  inclusive = rbind(c(TRUE, FALSE), c(TRUE, TRUE))
+)
+#> <timespan[2]>
+#> [1] [2019 — 2020) [2020 — 2021] 
+```

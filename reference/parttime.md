@@ -122,14 +122,14 @@ do not see the column as they would see a `Date`:
 
 ``` r
 parttime(2019)
-#> <partial_time<YMDhms+tz>[1]> 
+#> <partial_time<YMDhmsZ>[1]> 
 #> [1] "2019" 
 parttime(2019, 3, 4, 10, 30, 15.5, tzhour = 5.5)
-#> <partial_time<YMDhms+tz>[1]> 
+#> <partial_time<YMDhms+05:30>[1]> 
 #> [1] "2019-03-04 10:30:15.500+05:30" 
 
 # one value for each element; `NA` is a field that is not known
 parttime(year = c(2019, 2020), month = c(3, NA))
-#> <partial_time<YMDhms+tz>[2]> 
+#> <partial_time<YMDhmsZ>[2]> 
 #> [1] "2019-03" "2020"    
 ```

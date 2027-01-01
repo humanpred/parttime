@@ -68,7 +68,7 @@ partial values it came from.
 
 ``` r
 as.parttime(as.POSIXct("2001-06-15 10:30:15", tz = "UTC"))
-#> <partial_time<YMDhms+tz>[1]> 
+#> <partial_time<YMDhmsZ>[1]> 
 #> [1] "2001-06-15 10:30:15" 
 
 # a value collected only to the day, whose time of day is an artefact

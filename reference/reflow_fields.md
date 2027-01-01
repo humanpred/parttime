@@ -15,7 +15,10 @@ reflow_fields(fmat, days)
 
 - fmat:
 
-  a fields matrix as part of a partial_time or partial_difftime
+  the field matrix of a `partial_time`, or the difference of two such
+  matrices: a numeric matrix with a column for each of `year`, `month`,
+  `day`, `hour`, `min` and `sec`. Any other column, such as `tzhour`, is
+  returned as it is.
 
 - days:
 
@@ -61,7 +64,8 @@ count of days and a fraction in the year or the month are not checked.
 
 ``` r
 
-# example with difftimes (when you only care about days of change)
+# the difference of the fields of two values (when you only care about days
+# of change)
 
 x <- as.parttime("2019-06-23 04:33:21.123")
 y <- as.parttime("2018-02-08 12:59:28.987")

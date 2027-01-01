@@ -103,9 +103,9 @@ Their `na.rm` concerns wholly missing values only, not unknown fields.
 ``` r
 x <- as.parttime(c("2019", "2018", "2019-02", "2018-03"))
 min(x)
-#> <partial_time<YMDhms+tz>[1]> 
+#> <partial_time<YMDhmsZ>[1]> 
 #> [1] "2018" 
 min(x, na.rm = TRUE, na.warn = FALSE)
-#> <partial_time<YMDhms+tz>[1]> 
+#> <partial_time<YMDhmsZ>[1]> 
 #> [1] "2018-03" 
 ```

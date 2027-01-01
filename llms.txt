@@ -382,7 +382,7 @@ The `partial_time` class is pretty complete. The `timespan` and
 - [`is.na(`*`<partial_time>`*`)`](https://humanpred.github.io/parttime/reference/is.na.partial_time.md)
   : Check if elements of a partial time vector is NA
 - [`is.na(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/is.na.timespan.md)
-  : Check if elements of a partial time vector is NA
+  : Check if elements of a timespan vector are NA
 - [`max(`*`<partial_time>`*`)`](https://humanpred.github.io/parttime/reference/max.partial_time.md)
   [`range(`*`<partial_time>`*`)`](https://humanpred.github.io/parttime/reference/max.partial_time.md)
   : Get the maximum of a parttime vector
@@ -532,8 +532,6 @@ the underlying matrix.
 
 ## vctrs interoperability
 
-- [`vec_cast(`*`<logical.partial_time>`*`)`](https://humanpred.github.io/parttime/reference/vec_cast.logical.partial_time.md)
-  : Cast partial time to logical
 - [`vec_cast(`*`<partial_time.Date>`*`)`](https://humanpred.github.io/parttime/reference/vec_cast.partial_time.Date.md)
   : Cast a Date to a partial time
 - [`vec_cast(`*`<partial_time.POSIXt>`*`)`](https://humanpred.github.io/parttime/reference/vec_cast.partial_time.POSIXt.md)
@@ -546,10 +544,14 @@ the underlying matrix.
   : Default handler for casting to a partial time
 - [`vec_cast(`*`<partial_time.matrix>`*`)`](https://humanpred.github.io/parttime/reference/vec_cast.partial_time.matrix.md)
   : Cast a matrix to a partial time
+- [`vec_cast(`*`<timespan.Date>`*`)`](https://humanpred.github.io/parttime/reference/vec_cast.timespan.Date.md)
+  [`vec_cast(`*`<timespan.POSIXct>`*`)`](https://humanpred.github.io/parttime/reference/vec_cast.timespan.Date.md)
+  [`vec_cast(`*`<timespan.POSIXlt>`*`)`](https://humanpred.github.io/parttime/reference/vec_cast.timespan.Date.md)
+  : Cast a Date or a date-time to a timespan
 - [`vec_cast(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/vec_cast.timespan.md)
   : Cast to timespan object
 - [`vec_cast(`*`<timespan.character>`*`)`](https://humanpred.github.io/parttime/reference/vec_cast.timespan.character.md)
-  : Cast partial time to timespan, representing uncertainty as a range
+  : Cast text to a timespan
 - [`vec_cast(`*`<timespan.default>`*`)`](https://humanpred.github.io/parttime/reference/vec_cast.timespan.default.md)
   : Default handler for casting to a timespan
 - [`vec_cast(`*`<timespan.double>`*`)`](https://humanpred.github.io/parttime/reference/vec_cast.timespan.double.md)

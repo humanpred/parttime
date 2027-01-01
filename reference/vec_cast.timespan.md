@@ -27,4 +27,4 @@ vec_cast(x, to, ...)
 
 ## Value
 
-A `partial_timespan` vector
+A `timespan` vector

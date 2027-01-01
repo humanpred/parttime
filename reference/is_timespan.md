@@ -16,5 +16,4 @@ is_timespan(x)
 
 ## Value
 
-A logical scalar indicating whether an object is a `partial_timespan`
-object.
+A logical scalar indicating whether an object is a `timespan` object.

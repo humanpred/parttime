@@ -23,6 +23,6 @@ The indices of the first instance of unique forms of missingness
 ``` r
 x <- as.parttime(c("2022", "2023", "2021-01", "2024-12"))
 x[parttime:::sample_partial_styles(x)]
-#> <partial_time<YMDhms+tz>[2]> 
+#> <partial_time<YMDhmsZ>[2]> 
 #> [1] "2022"    "2021-01" 
 ```

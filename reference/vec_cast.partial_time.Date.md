@@ -59,7 +59,7 @@ came from.
 
 ``` r
 as.parttime(as.Date(c("2001-01-01", NA)))
-#> <partial_time<YMDhms+tz>[2]> 
+#> <partial_time<YMDhmsZ>[2]> 
 #> [1] "2001-01-01" NA           
 
 # the second value was collected to the month, so its day was never observed
@@ -67,6 +67,6 @@ as.parttime(
   as.Date(c("2001-01-15", "2001-02-01")),
   missing_day = c(FALSE, TRUE)
 )
-#> <partial_time<YMDhms+tz>[2]> 
+#> <partial_time<YMDhmsZ>[2]> 
 #> [1] "2001-01-15" "2001-02"    
 ```

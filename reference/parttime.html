@@ -136,15 +136,15 @@ warning.  Use <code>df[!is.na(df$t), ]</code>.</p></li>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">parttime</span><span class="op">(</span><span class="fl">2019</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;partial_time&lt;Y<span style="color: #BB0000;">MDhms</span>+tz&gt;[1]&gt; </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;partial_time&lt;Y<span style="color: #BB0000;">MDhms</span>Z&gt;[1]&gt; </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2019" </span>
 <span class="r-in"><span><span class="fu">parttime</span><span class="op">(</span><span class="fl">2019</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">10</span>, <span class="fl">30</span>, <span class="fl">15.5</span>, tzhour <span class="op">=</span> <span class="fl">5.5</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;partial_time&lt;YMDhms+tz&gt;[1]&gt; </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;partial_time&lt;YMDhms+05:30&gt;[1]&gt; </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2019<span style="color: #949494;">-0</span>3<span style="color: #949494;">-0</span>4 10<span style="color: #949494;">:</span>30<span style="color: #949494;">:</span>15.500+05<span style="color: #949494;">:</span>30" </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># one value for each element; `NA` is a field that is not known</span></span></span>
 <span class="r-in"><span><span class="fu">parttime</span><span class="op">(</span>year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2019</span>, <span class="fl">2020</span><span class="op">)</span>, month <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="cn">NA</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;partial_time&lt;Y<span style="color: #949494;">M</span><span style="color: #BB0000;">Dhms</span>+tz&gt;[2]&gt; </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;partial_time&lt;Y<span style="color: #949494;">M</span><span style="color: #BB0000;">Dhms</span>Z&gt;[2]&gt; </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2019<span style="color: #949494;">-0</span>3" "2020"    </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

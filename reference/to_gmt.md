@@ -29,6 +29,6 @@ still unknown.
 
 ``` r
 to_gmt(as.parttime(c("2015-04-13T23:30:00+02:00", "2015-04-13T02:30:00-05:00")))
-#> <partial_time<YMDhms+tz>[2]> 
+#> <partial_time<YMDhmsZ>[2]> 
 #> [1] "2015-04-13 21:30:00" "2015-04-13 07:30:00" 
 ```

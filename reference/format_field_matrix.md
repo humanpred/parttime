@@ -26,11 +26,13 @@ format_field_matrix(
 
 - tz:
 
-  a `logical` value indicating whether to include timezone information.
-  By default, will only display time zones if they are not missing and
-  not equal to the assumed timezone option. The two are compared in
-  whole minutes, so an offset within half a minute of the assumed one is
-  not displayed.
+  a `logical` value indicating whether to include the UTC offset of each
+  element. By default, an offset is displayed where it is known and
+  differs from the assumed offset (see
+  [parttime_options](https://humanpred.github.io/parttime/reference/parttime_options.md)),
+  so the text of an element does not depend on the other elements. The
+  two are compared in whole minutes, so an offset within half a minute
+  of the assumed one is not displayed.
 
 - ...:
 

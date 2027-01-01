@@ -1,6 +1,11 @@
 # Cast an array to a timespan
 
-Cast an array to a timespan
+The array is the internal representation that
+[`timespan()`](https://humanpred.github.io/parttime/reference/timespan.md)
+describes: one row for each timespan, the columns of a `partial_time`
+followed by `inclusive`, and the two slices `lb` and `ub`. Any other
+number is refused, unless every value is missing, which gives missing
+timespans.
 
 ## Usage
 
@@ -27,4 +32,4 @@ vec_cast(x, to, ...)
 
 ## Value
 
-A `partial_timespan` vector
+A `timespan` vector

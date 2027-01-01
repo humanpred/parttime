@@ -57,12 +57,12 @@ error.
 x <- as.parttime(c("2019-12-31T23:30", "2019-06", NA))
 
 x + lubridate::days(1)
-#> <partial_time<YMDhms+tz>[3]> 
+#> <partial_time<YMDhmsZ>[3]> 
 #> [1] "2020-01-01 23:30" "2019-06"          NA                 
 lubridate::minutes(45) + x
-#> <partial_time<YMDhms+tz>[3]> 
+#> <partial_time<YMDhmsZ>[3]> 
 #> [1] "2020-01-01 00:15" "2019-06"          NA                 
 x - lubridate::period(month = 1:3)
-#> <partial_time<YMDhms+tz>[3]> 
+#> <partial_time<YMDhmsZ>[3]> 
 #> [1] "2019-12-01 23:30" "2019-04"          NA                 
 ```
