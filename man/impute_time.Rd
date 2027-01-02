@@ -24,7 +24,9 @@ impute_time_min(
   ...,
   res = NULL,
   up_to = "year",
-  not_before = NULL
+  not_before = NULL,
+  not_after = NULL,
+  fill_missing = FALSE
 )
 
 impute_date_min(x, ..., res = "day")
@@ -35,7 +37,9 @@ impute_time_max(
   ...,
   res = NULL,
   up_to = "year",
-  not_after = NULL
+  not_before = NULL,
+  not_after = NULL,
+  fill_missing = FALSE
 )
 
 impute_date_max(x, ..., res = "day")
@@ -47,7 +51,8 @@ impute_time_mid(
   res = NULL,
   up_to = "year",
   not_before = NULL,
-  not_after = NULL
+  not_after = NULL,
+  fill_missing = FALSE
 )
 
 impute_date_mid(x, ..., res = "day")
@@ -117,11 +122,12 @@ the day, and gives \code{NA} where the year or the month is unknown.
 \code{\link[=coarsest_unknown]{coarsest_unknown()}} says which field each value would be imputed from.}
 
 \item{not_before, not_after}{bounds on the time imputed: \code{impute_time_min()}
-gives the earliest time that the known fields of a value allow and that is
-not before \code{not_before}, \code{impute_time_max()} the latest that is not after
-\code{not_after}, and \code{impute_time_mid()} takes both (see Details).  A bound never changes a known field: where no time the
-value allows meets it, the bound is set aside and the value is imputed as
-without one.  Each is a \code{POSIXct}, a \code{Date} or a \code{partial_time} known to
+gives the earliest time, \code{impute_time_max()} the latest and
+\code{impute_time_mid()} the middle one that the known fields of a value allow
+and that is not before \code{not_before} and not after \code{not_after}.  Give
+either or both (see Details).  A bound never changes a known field: where
+no time the value allows meets it, the bound is set aside and the value is
+imputed as without it.  Each is a \code{POSIXct}, a \code{Date} or a \code{partial_time} known to
 the second, recycled to the length of \code{x}, and \code{NA} (or \code{NULL}, the
 default) is no bound; anything else is an error of class
 \code{parttime_invalid_argument}.  A bound with a UTC offset is a moment, met
@@ -130,6 +136,16 @@ with no offset, such as a \code{Date}, is a clock time at that offset; a \code{D
 is the start of its day as \code{not_before} and its last second as
 \code{not_after}.  A bound that is not finite is an error of class
 \code{parttime_invalid_argument}.}
+
+\item{fill_missing}{\code{TRUE} to impute a missing value from its bound, or
+\code{FALSE}, the default, to leave it missing.  A missing value is then
+imputed as one whose every field is unknown: \code{impute_time_min()} gives
+\code{not_before}, \code{impute_time_max()} gives \code{not_after}, and
+\code{impute_time_mid()} gives the middle of the year of \code{not_before}, else of
+\code{not_after}, moved into the bounds.  A missing value with no such bound
+stays missing, as does every missing value where \code{up_to} is not \code{"year"}.
+One that is filled has the assumed offset, as a value read from text does
+(see \link{parttime_options}), or \code{tz} where none is assumed.}
 }
 \value{
 a new \code{partial_time} with specified fields imputed by values provided
@@ -168,9 +184,14 @@ between the two clock times, the earlier first;
 the other is kept;
 \item where each is met on its own but no time the value allows meets both,
 such as \code{"2019---07"} (the 7th of an unknown month of 2019) between 10
-and 20 May 2019, both are set aside and the middle is imputed as without
+and 20 May 2019, both are set aside and the value is imputed as without
 them.
 }
+
+The minimum moves only to meet \code{not_before}, and the maximum only to meet
+\code{not_after}.  The other bound tells whether the time so found is within
+both, and does not supply an unknown year on its own: the earliest 1 March
+not after a date has no year.
 
 A recorded day is never changed.  Where the year or month that would be
 imputed does not have it, \code{impute_time_min()} and \code{impute_time_max()} take
@@ -206,6 +227,11 @@ impute_date_max(x, not_after = as.Date("2020-11-15"))
 
 # an unknown year takes its year from the bound
 impute_date_min(parttime(NA, 3, 1), not_before = as.Date("2020-02-10"))
+
+# a date that is missing altogether stays so, unless it is to take the bound
+ended <- as.parttime(c("2020-11", NA))
+impute_date_max(ended, not_after = as.Date("2020-11-15"))
+impute_date_max(ended, not_after = as.Date("2020-11-15"), fill_missing = TRUE)
 
 # impute the day only, leaving NA where the month is unknown
 impute_date_min(as.parttime(c("2020-11", "2020")), up_to = "day")

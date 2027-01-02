@@ -143,6 +143,15 @@ a day written with one digit, can be read with a pattern of your own; the
 name, and named groups that are not a field, are allowed and are not read.
 A pattern that names none of the fields is an error of class
 \code{parttime_invalid_argument}.
+
+\code{\link[=as.parttime]{as.parttime()}} reads each captured text as a number.  A month may also be
+its English name or the three-letter abbreviation of it, in any case
+(\code{"NOV"}, \code{"november"}), and \code{tzhour} may be hours, \code{"Z"}, \code{"UTC"}, \code{"GMT"}
+or an offset such as \code{"+05:30"} or \code{"-0400"}.  A value with any other text captured for a field,
+such as \code{"UN"} for a day, is not parsed, and is reported through \code{on.na}.  To
+read such text as an unknown field, match it outside the group, as
+\verb{(?:UN|(?<day>\\\\d\{1,2\}))} does.  A year is taken as it is written, so \code{"20"}
+is the year 20.
 }
 \references{
 \href{https://www.cdisc.org/system/files/members/standard/foundational/SDTMIG_v3.4.pdf}{CDISC SDTMIG v3.4}

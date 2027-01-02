@@ -281,3 +281,80 @@ test_that("the bounded minimum and maximum are the least and greatest within the
     expect_identical(as.character(impute_date_max(recorded, not_before = ends[[i]], not_after = ends[[j]])), high)
   }
 })
+
+test_that("a missing value takes its bound only when asked", {
+  withr::local_options(parttime.assume_tz_offset = 0)
+  x <- as.parttime(c("2020-11", NA, NA))
+  bound <- as.POSIXct(c("2020-11-11 10:00", "2020-11-12 11:00", NA), tz = "UTC")
+  kept <- rep(NA_real_, 6)
+  expect_identical(ymdhms(impute_time_min(x, not_before = bound)), rbind(c(2020, 11, 11, 10, 0, 0), kept, kept, deparse.level = 0))
+  # no warning of an unknown year, and no value without a bound
+  expect_no_warning(low <- impute_time_min(x, not_before = bound, fill_missing = TRUE))
+  expect_identical(ymdhms(low), rbind(c(2020, 11, 11, 10, 0, 0), c(2020, 11, 12, 11, 0, 0), kept, deparse.level = 0))
+  expect_no_warning(high <- impute_time_max(x, not_after = bound, fill_missing = TRUE))
+  expect_identical(ymdhms(high), rbind(c(2020, 11, 11, 10, 0, 0), c(2020, 11, 12, 11, 0, 0), kept, deparse.level = 0))
+  # the offset is that of the values read from text, and a value left missing
+  # has none
+  expect_identical(unname(as.matrix(low)[, "tzhour"]), c(0, 0, NA))
+  # a date, and every way of giving a missing value
+  for (missing in list(NA, NA_character_, as.Date(NA), as.POSIXct(NA), parttime(NA))) {
+    expect_identical(as.character(impute_date_min(missing, not_before = as.Date("2020-11-11"), fill_missing = TRUE)), "2020-11-11")
+    expect_identical(as.character(impute_date_max(missing, not_after = as.Date("2020-11-11"), fill_missing = TRUE)), "2020-11-11")
+  }
+  expect_identical(length(impute_date_min(x[0], fill_missing = TRUE)), 0L)
+})
+
+test_that("a missing value is filled only from the bound the imputation moves to", {
+  withr::local_options(parttime.assume_tz_offset = 0)
+  x <- as.parttime(NA)
+  lo <- as.Date("2020-11-11")
+  hi <- as.Date("2020-11-20")
+  expect_identical(as.character(impute_date_min(x, not_after = hi, fill_missing = TRUE)), NA_character_)
+  expect_identical(as.character(impute_date_max(x, not_before = lo, fill_missing = TRUE)), NA_character_)
+  for (impute in list(impute_time_min, impute_time_max, impute_time_mid)) {
+    expect_no_warning(out <- impute(x, fill_missing = TRUE))
+    expect_identical(unname(vctrs::field(out, "pttm_mat")), matrix(NA_real_, 1, 7))
+  }
+  expect_identical(as.character(impute_date_min(x, not_before = lo, not_after = hi, fill_missing = TRUE)), "2020-11-11")
+  expect_identical(as.character(impute_date_max(x, not_before = lo, not_after = hi, fill_missing = TRUE)), "2020-11-20")
+  # the middle of the year of the bound, moved into the bounds
+  expect_identical(as.character(impute_date_mid(x, not_before = as.Date("2019-02-01"), fill_missing = TRUE)), "2019-07-02")
+  expect_identical(as.character(impute_date_mid(x, not_after = as.Date("2019-02-01"), fill_missing = TRUE)), "2019-02-01")
+  expect_identical(as.character(impute_date_mid(x, not_before = lo, not_after = hi, fill_missing = TRUE)), "2020-11-11")
+})
+
+test_that("a missing value is filled only where the year may be imputed", {
+  withr::local_options(parttime.assume_tz_offset = 0)
+  lo <- as.Date("2020-11-11")
+  expect_identical(as.character(impute_date_min(NA, not_before = lo, up_to = "month", fill_missing = TRUE)), NA_character_)
+  expect_identical(as.character(impute_date_min(NA, not_before = lo, up_to = "year", fill_missing = TRUE)), "2020-11-11")
+  # res stops the fields that are filled
+  expect_identical(as.character(impute_time_min(NA, not_before = lo, res = "month", fill_missing = TRUE)), "2020-11")
+})
+
+test_that("a filled value with no assumed offset takes that of tz", {
+  withr::local_options(parttime.assume_tz_offset = NA)
+  bound <- utc("2020-06-11 10:00")
+  out <- impute_time_min(NA, not_before = bound, fill_missing = TRUE)
+  expect_identical(unname(vctrs::field(out, "pttm_mat")[1, ]), c(2020, 6, 12, 0, 0, 0, 14))
+  expect_identical(as.numeric(as.POSIXct(out)), as.numeric(bound))
+  out <- impute_time_max(NA, tz = "America/New_York", not_after = bound, fill_missing = TRUE)
+  expect_identical(unname(vctrs::field(out, "pttm_mat")[1, ]), c(2020, 6, 11, 6, 0, 0, -4))
+  # a value left partial keeps an unknown offset, as any other does
+  out <- impute_date_min(NA, tz = 0, not_before = bound, fill_missing = TRUE)
+  expect_identical(unname(vctrs::field(out, "pttm_mat")[1, ]), c(2020, 6, 11, NA, NA, NA, NA))
+  # an assumed offset comes first, as for text
+  withr::local_options(parttime.assume_tz_offset = -240)
+  out <- impute_time_min(NA, not_before = bound, fill_missing = TRUE)
+  expect_identical(unname(vctrs::field(out, "pttm_mat")[1, ]), c(2020, 6, 11, 6, 0, 0, -4))
+})
+
+test_that("fill_missing takes the matrix method, and only TRUE or FALSE", {
+  withr::local_options(parttime.assume_tz_offset = 0)
+  m <- vctrs::field(as.parttime(c("2020-11", NA)), "pttm_mat")
+  out <- impute_time_min(m, not_before = as.Date("2020-11-11"), fill_missing = TRUE)
+  expect_identical(unname(out), rbind(c(2020, 11, 11, 0, 0, 0, 0), c(2020, 11, 11, 0, 0, 0, 0)))
+  for (bad in list(NA, "yes", c(TRUE, FALSE), 1)) {
+    expect_error(impute_time_min(NA, fill_missing = bad), "`fill_missing` must be TRUE or FALSE", class = "parttime_invalid_argument")
+  }
+})

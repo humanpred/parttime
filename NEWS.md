@@ -55,6 +55,12 @@
   A `not_before` later than its `not_after` is an error of class
   `parttime_invalid_argument`.
 
+* `fill_missing = TRUE` in `impute_time_min()`, `impute_time_max()`,
+  `impute_time_mid()` and the `impute_date_*()` functions beside them imputes a
+  value that is missing altogether from its bound: the minimum is `not_before`
+  and the maximum `not_after`.  By default a missing value stays missing, as
+  before.
+
 * Bring the tooling up to date (#59).
 * Print an unknown datetime component as `?` rather than as zero (#60).
 * Do not count an assumed UTC offset as a recorded value (#61).

@@ -40,7 +40,7 @@ Cast an object to a timespan
 \details{
 What \code{x} becomes depends on its class:
 \itemize{
-\item Text is read by \code{format}. Text that \code{format} cannot read becomes a missing
+\item Text, with a class of its own or none, is read by \code{format}. Text that \code{format} cannot read becomes a missing
 timespan and is reported as \code{on.na} says, by default with a warning. That
 includes an interval written with a solidus, such as
 \code{"2003-12-15T10:00/2003-12-15T10:30"}, which the default \code{format} does not

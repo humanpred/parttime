@@ -19,5 +19,7 @@ dots are only for future extensions and should be empty.}
 A \code{partial_time} vector
 }
 \description{
-Default handler for casting to a partial time
+Text with a class that has no cast of its own is read as plain text, and a
+missing value of any type as a missing partial time.  Anything else is an
+error.
 }

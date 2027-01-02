@@ -33,7 +33,8 @@ the components: \code{year}, \code{month}, \code{day}, \code{hour}, \code{min}, 
 \code{tzhour}, for example \code{format = "^(?<year>\\\\d{4})$"}.  Anchor the
 pattern with \code{^} and \code{$}: without them it may match part of the text, so
 that \code{"12345"} would be read as the year 1234.  A pattern may name
-only some of them, and the fields it does not name are unknown.
+only some of them, and the fields it does not name are unknown.  A month
+may be captured as its English name or three-letter abbreviation.
 
 The default parser reads ISO 8601 strictly, and does not read a month or
 a day written with one digit.  Such text is read with a pattern:

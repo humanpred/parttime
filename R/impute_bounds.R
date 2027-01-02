@@ -188,12 +188,13 @@ valid_clock <- function(x) {
 #'   six clock fields with a row of `NA` for no bound, or `NULL`
 #' @param res as for impute_time(): fields after it that were unknown stay so
 #' @param mode `"min"`, `"max"` or `"mid"`
+#' @param filled whether each value is a missing one to impute from the bounds
 #' @return `result` with the bounded or middle times written in, and the
 #'   attribute `year_from_bound`, whether a bound gave each value its year
 #' @noRd
-impute_bounded <- function(result, recorded, lower, upper, res, mode) {
+impute_bounded <- function(result, recorded, lower, upper, res, mode, filled) {
   from_bound <- rep(FALSE, length(result))
-  rows <- which(!is.na(result))
+  rows <- which(!is.na(result) | filled)
   if (!length(rows) || (mode != "mid" && is.null(lower) && is.null(upper))) {
     return(structure(result, year_from_bound = from_bound))
   }
@@ -217,6 +218,11 @@ impute_bounded <- function(result, recorded, lower, upper, res, mode) {
   vctrs::field(result, "pttm_mat") <- out
   from_bound[rows] <- found$year_from_bound
   structure(result, year_from_bound = from_bound)
+}
+
+# Whether each of `n` values has a bound in `bound`, a matrix or `NULL`
+has_bound <- function(bound, n) {
+  if (is.null(bound)) logical(n) else !is.na(bound[, "year"])
 }
 
 # The rows `rows` of a bound matrix, or a matrix of NA where there is no bound
