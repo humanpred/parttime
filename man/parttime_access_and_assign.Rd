@@ -10,38 +10,33 @@
 \alias{minute<-,timespan-method}
 \alias{second<-,timespan-method}
 \alias{year<-}
-\alias{month}
 \alias{month<-}
+\alias{hour<-}
+\alias{minute<-}
+\alias{second<-}
+\alias{month}
 \alias{mday}
 \alias{mday<-}
 \alias{day}
 \alias{day<-}
 \alias{hour}
-\alias{hour<-}
 \alias{minute}
-\alias{minute<-}
 \alias{second}
-\alias{second<-}
 \alias{tz}
 \alias{tz<-}
 \alias{year.partial_time}
-\alias{year<-.partial_time}
 \alias{year<-,partial_time-method}
 \alias{month.partial_time}
-\alias{month<-.partial_time}
 \alias{month<-,partial_time-method}
 \alias{mday.partial_time}
 \alias{mday<-.partial_time}
 \alias{day<-.partial_time}
 \alias{day<-,partial_time-method}
 \alias{hour.partial_time}
-\alias{hour<-.partial_time}
 \alias{hour<-,partial_time-method}
 \alias{minute.partial_time}
-\alias{minute<-.partial_time}
 \alias{minute<-,partial_time-method}
 \alias{second.partial_time}
-\alias{second<-.partial_time}
 \alias{second<-,partial_time-method}
 \alias{tz.partial_time}
 \alias{tz<-.partial_time}
@@ -49,11 +44,7 @@
 \usage{
 year(x, ...)
 
-year(x) <- value
-
 month(x, ...)
-
-month(x) <- value
 
 mday(x, ...)
 
@@ -65,15 +56,9 @@ day(x) <- value
 
 hour(x, ...)
 
-hour(x) <- value
-
 minute(x, ...)
 
-minute(x) <- value
-
 second(x, ...)
-
-second(x) <- value
 
 tz(x, ...)
 
@@ -81,13 +66,9 @@ tz(x) <- value
 
 \method{year}{partial_time}(x, ...)
 
-\method{year}{partial_time}(x) <- value
-
 \S4method{year}{partial_time}(x) <- value
 
 \method{month}{partial_time}(x, ...)
-
-\method{month}{partial_time}(x) <- value
 
 \S4method{month}{partial_time}(x) <- value
 
@@ -101,19 +82,13 @@ tz(x) <- value
 
 \method{hour}{partial_time}(x, ...)
 
-\method{hour}{partial_time}(x) <- value
-
 \S4method{hour}{partial_time}(x) <- value
 
 \method{minute}{partial_time}(x, ...)
 
-\method{minute}{partial_time}(x) <- value
-
 \S4method{minute}{partial_time}(x) <- value
 
 \method{second}{partial_time}(x, ...)
-
-\method{second}{partial_time}(x) <- value
 
 \S4method{second}{partial_time}(x) <- value
 

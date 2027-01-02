@@ -31,11 +31,15 @@
 #'   second: a value left with an unknown field, as `impute_date()` leaves the
 #'   time of day, keeps an unknown offset unknown.  A recorded offset is
 #'   always kept.
-#' @param ... additional individual named fields to impute. Can be one of
-#'   "year", "month", "day", "hour", "min", "sec", "tzhour".  The
+#' @param ... for `impute_time()` and `impute_date()` with no `time`, named
+#'   fields to impute: any of "year", "month", "day", "hour", "min", "sec" and
+#'   "tzhour".  A field given with a `time`, and any argument that is not a
+#'   field, named or not, is an error of class `parttime_invalid_argument`, as
+#'   is `impute_time()` given neither a `time` nor a field.  The
 #'   `impute_time_min()`, `impute_time_max()` and `impute_time_mid()` families
-#'   impute from their own time, so a `time` given to them is an error of class
-#'   `parttime_invalid_argument`.
+#'   impute from their own time, so a `time`, a field or any other argument
+#'   given to them in `...` is an error of the same class; use `impute_time()`
+#'   to impute given fields.
 #'
 #' @param not_before,not_after bounds on the time imputed: `impute_time_min()`
 #'   gives the earliest time that the known fields of a value allow and that is
@@ -247,6 +251,48 @@ impute_time.partial_time <- function(x, time, tz = "GMT", ..., res = NULL,
 
 
 
+# Stop for arguments in `dots` that the imputation does not use.  The
+# impute_time_min(), impute_time_max(), impute_time_mid() and impute_date_*()
+# functions (`fitted = TRUE`) use none: a field is imputed from their own
+# time, and any other is not theirs.  impute_time() and impute_date() use the
+# fields among `datetime_parts`, and those only where no `time` is given.
+stop_unused_dots <- function(dots, fitted = TRUE) {
+  nm <- names(dots)
+  first <- if (is.null(nm)) "" else nm[[1L]]
+  is_field <- first %in% datetime_parts
+  what <- if (is_field) {
+    paste0("The field `", first, "` cannot be given")
+  } else if (nzchar(first)) {
+    paste0("`", first, "` is not an argument of these functions and cannot be given")
+  } else {
+    "An argument without a name cannot be given"
+  }
+  why <- if (fitted) {
+    paste0(
+      " to `impute_time_min()`, `impute_time_max()`, `impute_time_mid()` ",
+      "or the `impute_date_*()` functions, which impute from their own time; ",
+      "use `impute_time()` to impute given fields, such as ",
+      "`impute_time(x, month = 1)`."
+    )
+  } else if (is_field) {
+    paste0(
+      " to `impute_time()` or `impute_date()` with a `time`, which gives the ",
+      "fields to impute; give either a `time` or fields, such as ",
+      "`impute_time(x, month = 1)`."
+    )
+  } else {
+    paste0(
+      " to `impute_time()` or `impute_date()`, whose `...` takes only the ",
+      "fields to impute: ", spoken_list(datetime_parts), "."
+    )
+  }
+  stop(errorCondition(
+    paste0(what, why),
+    class = c("parttime_invalid_argument", "parttime_error"),
+    call = NULL
+  ))
+}
+
 # The imputation of `impute_time()` on a matrix of fields, or on anything else
 # cast to a `partial_time`, with the recorded day kept as `fit` says (see
 # fit_recorded_day()).  The `impute_time_*()` functions call it, so `fit`
@@ -270,6 +316,7 @@ impute_fitted <- function(x, time, tz, dots, res = NULL, fit, up_to = "year",
       class = c("parttime_invalid_argument", "parttime_error")
     ))
   }
+  if (length(dots)) stop_unused_dots(dots)
   if (is.matrix(x)) {
     cols <- colnames(x) %in% datetime_parts
     pttm <- new_partial_time(as_field_matrix(x[, cols, drop = FALSE]))
@@ -315,23 +362,35 @@ impute_fitted <- function(x, time, tz, dots, res = NULL, fit, up_to = "year",
   result
 }
 
-# `dots` holds the fields given to impute; a missing `time` imputes those alone
+# `dots` holds the fields given to impute, which a missing `time` imputes
+# alone; with a `time`, or not a field, an argument in `dots` is an error
 impute_parttime <- function(x, time, tz, dots, res = NULL, fit = NULL,
                             up_to = "year") {
   as_error_classes()
   zones <- impute_zones(tz, length(x))
   too_coarse <- unknown_before(x, up_to)
+  timed <- !missing(time)
+  dot_names <- names(dots)
+  if (is.null(dot_names)) dot_names <- character(length(dots))
+  unused <- if (timed) dots else dots[!dot_names %in% datetime_parts]
+  if (length(unused)) stop_unused_dots(unused, fitted = FALSE)
 
-  if (missing(time)) {
-    impute_dots <- dots[names(dots) %in% datetime_parts]
-
-    # trigger error for missing time if dots don't include imputation fields
-    if (!length(impute_dots)) time
+  if (!timed) {
+    if (!length(dots)) {
+      stop(errorCondition(
+        paste0(
+          "`impute_time()` needs a `time` to impute from, or fields to impute, ",
+          "such as `month = 1`."
+        ),
+        class = c("parttime_invalid_argument", "parttime_error"),
+        call = NULL
+      ))
+    }
 
     field_args <- rep(list(NA_real_), length(datetime_parts))
     names(field_args) <- datetime_parts
-    for (nm in names(impute_dots)) {
-      field_args[[nm]] <- impute_dots[[nm]]
+    for (nm in names(dots)) {
+      field_args[[nm]] <- dots[[nm]]
     }
     impute_mat <- do.call(field_matrix_of, field_args)
     assert_valid_impute_fields(impute_mat)
@@ -396,7 +455,7 @@ unknown_before <- function(x, up_to) {
   if (!is.character(up_to) || length(up_to) != 1L || !up_to %in% field_long_names) {
     stop(errorCondition(
       paste0(
-        "`up_to` must be one of ", spoken_list(field_long_names, quote = TRUE), "."
+        "`up_to` must be one of ", spoken_list(field_long_names), "."
       ),
       class = c("parttime_invalid_argument", "parttime_error")
     ))
@@ -431,7 +490,7 @@ assert_valid_impute_fields <- function(m) {
 resolution_field <- function(res) {
   if (!is.character(res) || length(res) != 1 || !res %in% datetime_parts) {
     stop(
-      "`res` must be one of ", spoken_list(datetime_parts, quote = TRUE),
+      "`res` must be one of ", spoken_list(datetime_parts),
       ", or NULL to impute every field",
       if (is.character(res) && length(res) == 1) paste0("; it is \"", res, "\""),
       ".",
@@ -516,6 +575,8 @@ fit_steps <- function(fit) {
   steps <- switch(
     fit,
     earlier = -seq_len(12L),
+    # never needed by impute_time_min(), the only function to fit "later": it
+    # imputes January of year 0, a leap year, which has every day of every month
     later = seq_len(12L),
     nearest = as.vector(rbind(seq_len(12L), -seq_len(12L)))
   )

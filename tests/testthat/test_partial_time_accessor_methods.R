@@ -36,14 +36,28 @@ test_that("NAMESPACE registers the replacement methods and exports none by name"
   # an exported method is reachable past its generic, as `day<-.partial_time`
   expect_identical(grep("<-.", ns$exports, fixed = TRUE, value = TRUE), character(0))
 
+  # the day and offset setters are S3 generics of parttime's; the others are
+  # lubridate's S4 generics, with S4 methods and no S3 method left to reach
   registered <- paste(ns$S3methods[, 1], ns$S3methods[, 2])
-  setters <- paste0(c("year", "month", "mday", "day", "hour", "minute", "second", "tz"), "<-")
-  expect_identical(setdiff(paste(setters, "partial_time"), registered), character(0))
+  s3 <- paste0(c("mday", "day", "tz"), "<-")
+  s4 <- paste0(c("year", "month", "hour", "minute", "second"), "<-")
+  expect_identical(setdiff(paste(s3, "partial_time"), registered), character(0))
+  expect_identical(intersect(paste(s4, "partial_time"), registered), character(0))
+  for (f in c(s4, "day<-")) {
+    expect_true(methods::existsMethod(f, "partial_time", where = asNamespace("parttime")), info = f)
+  }
 })
 
 test_that("the accessor table lists every accessor the package exports", {
-  exported <- parttime_namespace_file()$exports
+  ns <- parttime_namespace_file()
+  # the year, month, hour, minute and second setters are lubridate's S4
+  # generics, exported with their methods
+  exported <- unique(c(ns$exports, ns$exportMethods))
   setters <- grep("<-$", exported, value = TRUE)
+  expect_identical(
+    sort(grep("<-$", getNamespaceExports("parttime"), value = TRUE)),
+    sort(paste0(c("year", "month", "mday", "day", "hour", "minute", "second", "tz"), "<-"))
+  )
   expect_identical(sort(sub("<-$", "", setters)), sort(accessors$name))
   expect_identical(setdiff(accessors$name, exported), character(0))
 })
