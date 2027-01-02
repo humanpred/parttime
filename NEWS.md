@@ -34,6 +34,12 @@
   result that depended on the order of the arguments, as timespans have no
   order.
 
+* `as.parttime()` and `as.timespan()` read text that has a class of its own,
+  such as the `iso8601` text of `create_iso8601()` in the sdtm.oak package, as
+  plain text, where they stopped with an error.  Text with an unknown component
+  before a known one (`"2019---07"`) needs `format = parse_cdisc_datetime`, as
+  any such text does.
+
 * Bring the tooling up to date (#59).
 * Print an unknown datetime component as `?` rather than as zero (#60).
 * Do not count an assumed UTC offset as a recorded value (#61).
