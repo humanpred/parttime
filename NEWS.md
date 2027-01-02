@@ -429,6 +429,87 @@
 * `as.parttime()` and `as.timespan()` refuse a list, as they refused
   `list("2019")`, where `list(NA)` and `list()` became a missing or an empty
   value.
+* `as.POSIXct()`, `as.POSIXlt()`, `as.Date()` and `as.double()` keep the
+  whole fraction of a second, where they rounded it to the millisecond.
+  `"2024-03-10T23:59:59.9996Z"` converts to the last millisecond of 10 March
+  and `as.Date()` gives `2024-03-10`, where both were in 11 March.
+* `as.Date()` of a value with a date and no time of day gives the date
+  written, whatever its UTC offset and whether or not it has one, without a
+  warning.  It gave the date of midnight at that offset, which was the day
+  before for an offset ahead of `tz` (`"2019-03-04"` at +05:30 gave
+  `2019-03-03`), and `NA` with a warning for a value with no offset.
+* An open end of a timespan prints as `..`, as ISO 8601-2 writes it:
+  `timespan("2019", NA)` prints `[2019 — ..)`, where it printed
+  `[2019 — ????-??-?? ??:??:??)` even with `verbose = FALSE`.
+* `is.timespan()` is deprecated and will be removed in a future release: use
+  `is_timespan()`.  It masks `lubridate::is.timespan()`, which asks whether an
+  object is a lubridate duration, period or interval, so its answer depended on
+  which package was attached last.  Each call now warns with a warning of
+  class `parttime_deprecated`.
+* `sort()`, `order()`, `xtfrm()`, `rank()`, `is.unsorted()`, `min()`,
+  `max()` and `range()` of a `timespan` vector are errors of class `parttime_timespan_unsupported`,
+  as is `vctrs::vec_compare()`.  Timespans can overlap and have no one order;
+  `sort()` returned an empty vector and `min()` an arbitrary element.  Order
+  timespans by `start()` or `end()`.
+* Timespans have `==` and `!=`: two timespans are equal when they are the
+  same interval, with the same start and end, each included or excluded
+  alike, and an open end equal only to another open end.  The answer is `NA`
+  where an unknown UTC offset or year decides it, and `definitely()` and
+  `possibly()` read it at each field with `by`.  As with `<`, both sides must
+  be timespans.  `unique()`, `duplicated()`, `match()`, `%in%` and
+  `vctrs::vec_equal()` find identical records instead, and vctrs orders the
+  records by their start and then their end, so dplyr's `distinct()`, joins
+  and `arrange()` work on a timespan column; `?timespan_identity` and
+  `?timespan_order` say how these differ from `==` and `<`.
+* An operator that a class does not define stops with an error of class
+  `parttime_undefined_op`.
+* An empty timespan, such as `timespan(t, t)` with its end excluded, compares
+  at its one bound: `<` with `timespan(t, t, c(TRUE, TRUE))` is `FALSE` at
+  every resolution, where it could be `TRUE` by year.
+* The `impute_time_min()`, `impute_time_max()` and `impute_time_mid()`
+  families stop with an error of class `parttime_invalid_argument` when given
+  a `time`, as they impute from their own.
+* `to_gmt()` of a vector in which a value of unknown year carries into
+  another day no longer stops with "row names contain missing values".
+* `to_gmt()` leaves a value that stops before the fields its offset moves at
+  its own offset, as it leaves a value whose offset is unknown.
+  `"2020-01-01T10+05:30"` lies between 04:30 and 05:30 in UTC and has no single
+  UTC hour; it was given hour 05.  A date with an offset other than zero has no
+  single UTC date, and was given offset zero with its date unchanged.
+  `sort()`, `order()`, `min()`, `max()` and `range()` place such values as
+  before.
+* Imputation never changes a recorded day.  `impute_time_max()` of 29 February
+  of an unknown year gives 9996-02-29, where it gave 9999-02-28, and
+  `impute_date_mid()` of the 31st of an unknown month gives 31 July, where it
+  gave 30 June.  An imputation from any other `time`, or from fields given in
+  `...`, that would leave a recorded day in a month without it is an error of
+  class `parttime_impute_day_conflict`, where the day was clamped to the end of
+  the month.  The end of the timespan of 29 February of an unknown year is in
+  9996, where it was 9999-03-02.
+* In `<`, `<=`, `>`, `>=` and `==`, an unknown year can be any year and an
+  open end of a timespan reaches before or after any time.  They stood for the
+  years 0000 and 9999, so `parttime(month = 3) < parttime(-1, 1, 1)` was
+  `FALSE`, and `as.timespan("-0044-03-15") < timespan(NA, "2015")` was `TRUE`
+  where `includes()` finds it inside; both are now `NA`.  An end given
+  explicitly is a bound whatever its year, so `timespan(NA, "9999")` is
+  before year 10001; only the end that `as.timespan()` gives a value whose
+  year is unknown is open, which a timespan records in its new
+  `tmspn_open_end` field.
+* `includes()` treats the ends of a timespan as the comparisons do: a start
+  or end whose year is unknown, and the end of the timespan of a value whose
+  year is unknown, are unbounded.  `timespan(parttime(NA, 3, 1), "2020")`
+  includes `"-0044-03-15"`, and `timespan("2000", "9999")` does not include
+  `parttime(NA, 3, 1)`; an unknown year stood for 0000 to 9999.
+* `==` and `!=` at a field resolution (`definitely(x == y, by = "year")`) treat
+  as uncertain every field that an unknown UTC offset, anything from -12:00 to
+  +14:00, can change.  Only the last known field was, so 1 January 2019 with
+  an unknown offset was definitely in the same year as itself while 2019 was
+  not; both are now uncertain, and 15 June 2019 is still definitely in June.
+* `<`, `<=`, `>` and `>=` answer at a field resolution
+  (`definitely(x < y, by = "year")`) by comparing the two values truncated to
+  that field.  `"2019" < "2020"` was `NA` by year and is now `TRUE`, and
+  `"2019-05" < "2019-06"` was `NA` by month and is now `TRUE` (and `FALSE` by
+  year).  The help of `definitely()` says what `by` means for each operator.
 
 # parttime 0.1.2
 

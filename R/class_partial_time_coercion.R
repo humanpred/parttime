@@ -344,16 +344,13 @@ coerce_partial_time_to_POSIXlt <- function(x, tz = "GMT", ..., warn = TRUE) {
 
   # The instant is counted in seconds from 1970-01-01 00:00 UTC by arithmetic
   # on the fields, not by reading them as text, which `strptime()` reads only
-  # for years 0 to 9999.  The second is rounded to the millisecond as a whole,
-  # so 59.9996 seconds carries into the next minute.  `sprintf()` rounds as
-  # the C library does, which breaks a tie such as 0.0005 differently by
-  # platform.
+  # for years 0 to 9999.  The second is kept whole, fraction and all.
   days <- civil_to_days(m[, "year"] %|NA|% 0, m[, "month"] %|NA|% 1) +
     (m[, "day"] %|NA|% 1) - 1
   seconds <- days * 86400 +
     (m[, "hour"] %|NA|% 0) * 3600 +
     (m[, "min"] %|NA|% 0) * 60 +
-    as.numeric(sprintf("%.3f", m[, "sec"] %|NA|% 0)) -
+    (m[, "sec"] %|NA|% 0) -
     offset_minutes(m[, "tzhour"] %|NA|% 0) * 60
   out <- as.POSIXlt(.POSIXct(unname(seconds), tz = "UTC"), tz = tz)
 
@@ -450,7 +447,7 @@ iso8601_text <- function(m) {
 
   fields <- m[, c(whole, "sec"), drop = FALSE]
   text <- cbind(
-    year = sprintf("%s%04.f", ifelse(m[, "year"] < 0, "-", ""), abs(m[, "year"])),
+    year = year_text(m[, "year"]),
     month = sprintf("%02.f", m[, "month"]),
     day = sprintf("%02.f", m[, "day"]),
     hour = sprintf("%02.f", m[, "hour"]),
@@ -550,21 +547,24 @@ as.matrix.partial_time <- function(x, ...) {
 #'
 #' A conversion that meets one of these gives one warning.  `as.Date()` reads
 #' the time of day only to place the instant, so it warns for a missing year,
-#' month, day or offset and not for a missing time.  To choose the missing
+#' month, day or offset and not for a missing time.  A value with a date and
+#' no time of day names a date, not an instant: `as.Date()` gives the date
+#' written, whatever its offset and whether or not it has one, with no
+#' warning.  To choose the missing
 #' values, fill them in with [impute_time()] before converting.  A value that
 #' is wholly missing converts to `NA` without a warning.
 #'
 #' The UTC offset is taken out, so two values that name the same instant with
-#' different offsets convert to the same result.  `as.Date()` gives the date of
-#' the instant on the clock of `tz`, which is not always the date that was
-#' written: `"2019-03-04T23:30-05:00"` is 04:30 UTC on 5 March, and converts to
-#' `2019-03-05`.
+#' different offsets convert to the same result.  For a value with a time of
+#' day, `as.Date()` gives the date of the instant on the clock of `tz`, which
+#' is not always the date that was written: `"2019-03-04T23:30-05:00"` is
+#' 04:30 UTC on 5 March, and converts to `2019-03-05`.
 #'
-#' The second is rounded to the millisecond, so a fraction below a millisecond
-#' is lost and 59.9996 seconds becomes the next minute:
-#' `"2024-03-10T23:59:59.9996Z"` converts to midnight and to the date
-#' `2024-03-11`.  [format()][format.partial_time] truncates the second to the
-#' millisecond instead, so it shows `23:59:59.999`.
+#' The second is converted with its whole fraction, as far as a double holds
+#' it (about a microsecond for a date in this century), and is not rounded:
+#' `"2024-03-10T23:59:59.9996Z"` converts to a time in the last millisecond of
+#' 10 March and to the date `2024-03-10`.  [format()][format.partial_time] shows
+#' it truncated to the millisecond, as `23:59:59.999`.
 #'
 #' @param x A `partial_time` vector.
 #' @param tz The time zone whose clock the result is shown on.  It does not
@@ -597,8 +597,17 @@ as.POSIXlt.partial_time <- function(x, ..., warn = TRUE) {
 #' @rdname partial_time_conversion
 #' @export
 as.Date.partial_time <- function(x, tz = "GMT", ..., warn = TRUE) {
-  if (warn) warn_partial(x, "year", "month", "day", "tzhour")
-  as.Date(as.POSIXlt(x, tz = tz, ..., warn = FALSE))
+  m <- vctrs::field(x, "pttm_mat")
+  # A date with no time of day names a date, not an instant: it converts to
+  # the date written, whatever its offset, known or not.
+  written <- is.na(m[, "hour"]) &
+    rowSums(is.na(m[, c("year", "month", "day"), drop = FALSE])) == 0
+  if (warn) warn_partial(x, "year", "month", "day", "tzhour", skip = written)
+  out <- as.Date(as.POSIXlt(x, tz = tz, ..., warn = FALSE))
+  out[written] <- as.Date(
+    civil_to_days(m[written, "year"], m[written, "month"]) + m[written, "day"] - 1
+  )
+  out
 }
 
 
@@ -617,4 +626,11 @@ as.double.partial_time <- function(x, ..., warn = TRUE) {
 as.POSIXct.partial_time <- function(x, ..., warn = TRUE) {
   if (warn) warn_partial(x)
   as.POSIXct(as.POSIXlt(x, ..., warn = FALSE))
+}
+
+
+
+# A year as ISO 8601 writes it: four digits at least, and a sign when negative
+year_text <- function(year) {
+  sprintf("%s%04.f", ifelse(year < 0, "-", ""), abs(year))
 }

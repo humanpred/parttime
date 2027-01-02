@@ -18,15 +18,15 @@ impute_time(x, time, tz, ...)
 
 impute_date(x, time, ..., res = "day")
 
-impute_time_min(x, tz = "+1400", ...)
+impute_time_min(x, tz = "+1400", ..., res = NULL)
 
 impute_date_min(x, ..., res = "day")
 
-impute_time_max(x, tz = "-1200", ...)
+impute_time_max(x, tz = "-1200", ..., res = NULL)
 
 impute_date_max(x, ..., res = "day")
 
-impute_time_mid(x, tz = "GMT", ...)
+impute_time_mid(x, tz = "GMT", ..., res = NULL)
 
 impute_date_mid(x, ..., res = "day")
 
@@ -57,7 +57,10 @@ time of day, keeps an unknown offset unknown.  A recorded offset is
 always kept.}
 
 \item{...}{additional individual named fields to impute. Can be one of
-"year", "month", "day", "hour", "min", "sec", "tzhour"}
+"year", "month", "day", "hour", "min", "sec", "tzhour".  The
+\code{impute_time_min()}, \code{impute_time_max()} and \code{impute_time_mid()} families
+impute from their own time, so a \code{time} given to them is an error of class
+\code{parttime_invalid_argument}.}
 
 \item{res}{the last field to impute: one of \code{"year"}, \code{"month"}, \code{"day"},
 \code{"hour"}, \code{"min"}, \code{"sec"} and \code{"tzhour"}, or \code{NULL} to impute every
@@ -77,4 +80,14 @@ Impute a partial time object with a timestamp or specific fields
 time a value can denote.  Where the offset of a value is unknown they impute
 the offset at which a clock time comes first, +14:00, and last, -12:00.
 \code{impute_time_mid()} imputes UTC there.
+
+A recorded day is never changed.  Where the year or month that would be
+imputed does not have it, \code{impute_time_min()} and \code{impute_time_max()} take
+the earliest and the latest that does, and \code{impute_time_mid()} the nearest:
+the maximum of 29 February of an unknown year is in 9996, as 9999 is not a
+leap year, and the middle of the 31st of an unknown month is in July, the
+month the middle of the year falls in, as June has 30 days.  With any other
+\code{time}, or fields given in \code{...}, the imputation names a date that does not
+exist, which is an error of class \code{parttime_impute_day_conflict}.  A day that
+is imputed is still the last of its month where the month is shorter.
 }

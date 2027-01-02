@@ -380,18 +380,21 @@ test_that("to_gmt() keeps the known fields of a value with an unknown field abov
   )
   expect_identical(unname(tz(to_gmt(x))), rep(0, 5))
 
-  # behind UTC, across midnight and the end of the year
+  # behind UTC, across midnight and the end of the year; the second value has
+  # no minute for the 30 minutes of the offset to move, so it is left at its
+  # own offset
   tz(x) <- -330
   expect_identical(
     stored_fields(to_gmt(x)),
     rbind(
       c(2003, 12, NA, 18, 45, 17),
-      c(2003, 12, 15, 19, NA, 17),
+      c(2003, 12, 15, 13, NA, 17),
       c(NA, NA, NA, 12, 45, NA),
       c(NA, 1, 1, 4, 45, NA),
       c(2003, NA, 15, 7, 0, NA)
     )
   )
+  expect_identical(unname(tz(to_gmt(x))), c(0, -330, 0, 0, 0))
 })
 
 test_that("reflow_fields() flattens a difference of fields into days when asked", {
@@ -440,6 +443,11 @@ test_that("reflow_fields() keeps seconds in [0, 60) for tiny negative values", {
   expect_true(all(secs >= 0 & secs < 60))
   expect_silent(roundtrip <- as.parttime(as.matrix(grid)))
   expect_identical(is.na(roundtrip), rep(FALSE, length(tiny)))
+})
+
+test_that("month_days() counts February of an unknown year as a leap February", {
+  x <- cbind(year = c(NA, 2021, 2024, NA, 2021), month = c(2, 2, 2, 6, 14))
+  expect_identical(month_days(x), c(29, 28, 29, 30, 28))
 })
 
 test_that("floor_divmod() gives a quotient and a remainder in [0, m) that agree", {
