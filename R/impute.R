@@ -42,11 +42,12 @@
 #'   to impute given fields.
 #'
 #' @param not_before,not_after bounds on the time imputed: `impute_time_min()`
-#'   gives the earliest time that the known fields of a value allow and that is
-#'   not before `not_before`, `impute_time_max()` the latest that is not after
-#'   `not_after`, and `impute_time_mid()` takes both (see Details).  A bound never changes a known field: where no time the
-#'   value allows meets it, the bound is set aside and the value is imputed as
-#'   without one.  Each is a `POSIXct`, a `Date` or a `partial_time` known to
+#'   gives the earliest time, `impute_time_max()` the latest and
+#'   `impute_time_mid()` the middle one that the known fields of a value allow
+#'   and that is not before `not_before` and not after `not_after`.  Give
+#'   either or both (see Details).  A bound never changes a known field: where
+#'   no time the value allows meets it, the bound is set aside and the value is
+#'   imputed as without it.  Each is a `POSIXct`, a `Date` or a `partial_time` known to
 #'   the second, recycled to the length of `x`, and `NA` (or `NULL`, the
 #'   default) is no bound; anything else is an error of class
 #'   `parttime_invalid_argument`.  A bound with a UTC offset is a moment, met
@@ -86,8 +87,13 @@
 #'   the other is kept;
 #' * where each is met on its own but no time the value allows meets both,
 #'   such as `"2019---07"` (the 7th of an unknown month of 2019) between 10
-#'   and 20 May 2019, both are set aside and the middle is imputed as without
+#'   and 20 May 2019, both are set aside and the value is imputed as without
 #'   them.
+#'
+#' The minimum moves only to meet `not_before`, and the maximum only to meet
+#' `not_after`.  The other bound tells whether the time so found is within
+#' both, and does not supply an unknown year on its own: the earliest 1 March
+#' not after a date has no year.
 #'
 #' A recorded day is never changed.  Where the year or month that would be
 #' imputed does not have it, `impute_time_min()` and `impute_time_max()` take
@@ -156,10 +162,10 @@ impute_date <- function(x, time, ..., res = "day") {
 #' @rdname impute_time
 #' @export
 impute_time_min <- function(x, tz = "+1400", ..., res = NULL, up_to = "year",
-                            not_before = NULL) {
+                            not_before = NULL, not_after = NULL) {
   impute_fitted(
     x, time_min(), tz, list(...), res, fit = "later", up_to = up_to,
-    not_before = not_before
+    not_before = not_before, not_after = not_after
   )
 }
 
@@ -176,10 +182,10 @@ impute_date_min <- function(x, ..., res = "day") {
 #' @rdname impute_time
 #' @export
 impute_time_max <- function(x, tz = "-1200", ..., res = NULL, up_to = "year",
-                            not_after = NULL) {
+                            not_before = NULL, not_after = NULL) {
   impute_fitted(
     x, time_max(), tz, list(...), res, fit = "earlier", up_to = up_to,
-    not_after = not_after
+    not_before = not_before, not_after = not_after
   )
 }
 
@@ -299,20 +305,15 @@ stop_unused_dots <- function(dots, fitted = TRUE) {
 # never passes through the `...` of a method.
 impute_fitted <- function(x, time, tz, dots, res = NULL, fit, up_to = "year",
                           not_before = NULL, not_after = NULL, mid = FALSE) {
-  reserved <- intersect(names(dots), c("time", "fit", "not_before", "not_after"))
+  reserved <- intersect(names(dots), c("time", "fit"))
   if (length(reserved)) {
-    why <- switch(
-      reserved[[1L]],
-      not_before = "is a bound of `impute_time_min()` and `impute_time_mid()` only",
-      not_after = "is a bound of `impute_time_max()` and `impute_time_mid()` only",
-      paste0(
-        "cannot be given to `impute_time_min()`, `impute_time_max()`, ",
-        "`impute_time_mid()` or the `impute_date_*()` functions, which impute ",
-        "from their own time; use `impute_time()` to impute from another"
-      )
-    )
     stop(errorCondition(
-      paste0("`", reserved[[1L]], "` ", why, "."),
+      paste0(
+        "`", reserved[[1L]], "` cannot be given to `impute_time_min()`, ",
+        "`impute_time_max()`, `impute_time_mid()` or the `impute_date_*()` ",
+        "functions, which impute from their own time; use `impute_time()` to ",
+        "impute from another."
+      ),
       class = c("parttime_invalid_argument", "parttime_error")
     ))
   }
@@ -353,8 +354,9 @@ impute_fitted <- function(x, time, tz, dots, res = NULL, fit, up_to = "year",
       paste0(
         sum(placeholder), " value", if (sum(placeholder) > 1L) "s were" else " was",
         " imputed with an unknown year, given the placeholder year ",
-        "0000 (minimum and middle) or 9999 (maximum).  Give `not_before` or ",
-        "`not_after` to supply the year, or `up_to` to leave such values NA."
+        "0000 (minimum and middle) or 9999 (maximum).  Give `not_before` ",
+        "(minimum and middle) or `not_after` (maximum and middle) to supply ",
+        "the year, or `up_to` to leave such values NA."
       ),
       "parttime_impute_unknown_year"
     )

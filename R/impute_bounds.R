@@ -203,8 +203,8 @@ impute_bounded <- function(result, recorded, lower, upper, res, mode) {
 
   found <- switch(
     mode,
-    min = bound_one(known, lower, "after"),
-    max = bound_one(known, upper, "before"),
+    min = bound_within(known, lower, upper, "after"),
+    max = bound_within(known, upper, lower, "before"),
     mid = middle_within(known, lower, upper)
   )
 
@@ -351,6 +351,28 @@ bound_one <- function(known, bound, direction) {
     time[rest, ] <- search_unique(known[rest, , drop = FALSE], bound[rest, , drop = FALSE], direction)
   }
   list(time = time, year_from_bound = is.na(known[, "year"]) & !is.na(time[, "year"]))
+}
+
+# bound_one() for `bound`, with both bounds set aside where the time it gives
+# is past the `other` bound though some time of the value meets that one alone.
+# The time is the nearest to `bound`, so no time of the value is then within
+# both.  This arises only where an unknown field is before a known one.
+bound_within <- function(known, bound, other, direction) {
+  found <- bound_one(known, bound, direction)
+  past <- if (direction == "after") {
+    clock_seconds(found$time) > clock_seconds(other)
+  } else {
+    clock_seconds(found$time) < clock_seconds(other)
+  }
+  past <- which(past)
+  if (length(past)) {
+    opposite <- if (direction == "after") "before" else "after"
+    alone <- search_unique(known[past, , drop = FALSE], other[past, , drop = FALSE], opposite)
+    apart <- past[!is.na(alone[, "year"])]
+    found$time[apart, ] <- NA
+    found$year_from_bound[apart] <- FALSE
+  }
+  found
 }
 
 # nearest_consistent() for each row, once for each distinct row; NA where the

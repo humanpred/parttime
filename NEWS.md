@@ -49,6 +49,12 @@
   dropped and the rest of the value kept, so `"12 NOV 2020"` was the 12th of an
   unknown month, with only the warning "NAs introduced by coercion".
 
+* `impute_time_min()`, `impute_time_max()` and the `impute_date_*()` functions
+  beside them take both `not_before` and `not_after`, as `impute_time_mid()`
+  does and by the same rules, where each took one and the other was an error.
+  A `not_before` later than its `not_after` is an error of class
+  `parttime_invalid_argument`.
+
 * Bring the tooling up to date (#59).
 * Print an unknown datetime component as `?` rather than as zero (#60).
 * Do not count an assumed UTC offset as a recorded value (#61).
