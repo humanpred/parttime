@@ -42,7 +42,8 @@
 
 * A regular expression given as `format` may capture a month as its English
   name or three-letter abbreviation, in any case: `"12 NOV 2020"` is
-  2020-11-12.  A value for which the expression captures other text that is not
+  2020-11-12.  The `tzhour` group reads `Z`, `UTC`, `GMT`, `+HH:MM` and
+  `+HHMM` as well as a number of hours.  A value for which the expression captures other text that is not
   a number, such as `"UN"` for a day, is `NA` and reported as a parse failure,
   as it is for a `format` function that returns such text.  The field was
   dropped and the rest of the value kept, so `"12 NOV 2020"` was the 12th of an

@@ -17,7 +17,8 @@
 #'
 #' [as.parttime()] reads each captured text as a number.  A month may also be
 #' its English name or the three-letter abbreviation of it, in any case
-#' (`"NOV"`, `"november"`).  A value with any other text captured for a field,
+#' (`"NOV"`, `"november"`), and `tzhour` may be hours, `"Z"`, `"UTC"`, `"GMT"`
+#' or an offset such as `"+05:30"` or `"-0400"`.  A value with any other text captured for a field,
 #' such as `"UN"` for a day, is not parsed, and is reported through `on.na`.  To
 #' read such text as an unknown field, match it outside the group, as
 #' `(?:UN|(?<day>\\d{1,2}))` does.  A year is taken as it is written, so `"20"`
@@ -89,8 +90,9 @@ clean_parsed_parttime_matrix <- function(m) {
 #' @param m a matrix with the columns `datetime_parts`, as numbers or as the
 #'   text a parser captured
 #' @return `m` as numbers, with an English month name or its three-letter
-#'   abbreviation, in any case, read as its number.  No text (`""`) is an
-#'   unknown field.  A row with any other text that is not a number is `NA`
+#'   abbreviation, in any case, read as its number, and a UTC offset written
+#'   as `Z`, `UTC`, `GMT`, `+HH:MM` or `+HHMM` as its hours.  No text (`""`) is
+#'   an unknown field.  A row with any other text that is not a number is `NA`
 #'   throughout, so that the value is reported as not parsed rather than kept
 #'   without the field.
 #' @noRd
@@ -105,6 +107,10 @@ numeric_fields <- function(m) {
   number <- abbreviated %|NA|% match(month, tolower(month.name))
   named <- !is.na(number)
   m[named, "month"] <- number[named]
+
+  offset <- toupper(trimws(m[, "tzhour"]))
+  written <- grepl("^(Z|UTC|GMT|[+-][0-9]{2}:?[0-5][0-9])$", offset)
+  m[written, "tzhour"] <- read_offset_text(offset[written])$minutes / 60
 
   # `as.numeric()` warns of text that is no number, which the cast reports
   # instead, with the value it is in

@@ -144,3 +144,17 @@ test_that("text matched outside a group stands for an unknown field", {
   )
   expect_identical(as.character(x), c("2020-11-12", "2019-12", "2019", "2019---05"))
 })
+
+test_that("a captured offset may be written as ISO 8601 writes it", {
+  withr::local_options(parttime.assume_tz_offset = 0)
+  pattern <- "^(?<year>\\d{4}) (?<hour>\\d{2})(?<tzhour>.*)$"
+  offsets <- c("Z", "z", "UTC", "GMT", "+05:30", "-0330", "-04", "+5", " +05:30", "")
+  expect_no_warning(x <- as.parttime(paste0("2020 10", offsets), format = pattern))
+  expect_identical(unname(as.matrix(x)[, "tzhour"]), c(0, 0, 0, 0, 5.5, -3.5, -4, 5, 5.5, 0))
+  # a zone name, minutes past 59 and text that is no offset are not read
+  expect_warning(
+    x <- as.parttime(paste0("2020 10", c("EST", "+05:75", "+5:30")), format = pattern),
+    class = "parttime_parse_failure"
+  )
+  expect_identical(is.na(x), c(TRUE, TRUE, TRUE))
+})
