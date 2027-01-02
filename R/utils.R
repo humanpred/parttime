@@ -14,6 +14,13 @@ datetime_parts <- c(
 
 
 
+# Convert a UTC offset in hours to whole minutes.
+offset_minutes <- function(tzhour) {
+  round(tzhour * 60)
+}
+
+
+
 wrap <- function(..., .strwrap = list()) {
   text <- paste0(...)
   leading_ws <- gsub("^(\\s*).*", "\\1", text)
@@ -35,7 +42,7 @@ wrap_vec <- function(vec, indent = 0L,
   n_out <- format(vec, width = n_nchar)
 
   # add newlines to items before overflowing width
-  n_end  <- (seq_along(n_out) %% (width %/% n_nchar)) == 0L
+  n_end  <- (seq_along(n_out) %% max(1L, width %/% n_nchar)) == 0L
   n_end[[length(n_out)]] <- FALSE # never newline on last item
   n_out[n_end] <- paste0(n_out[n_end], "\n")
 
@@ -74,22 +81,31 @@ warn_repr_data_loss <- function(x, includes, excludes) {
 
 
 
-warn_partial <- function(x, ..., envir = parent.frame()) {
+# Warn when a conversion needs a field that a value does not record.  `...`
+# names the fields the conversion reads, and every field when empty.  A value
+# that records nothing converts to `NA` as any missing value does, and is not
+# reported.  The warning carries the call of the conversion, not this one.
+warn_partial <- function(x, ...) {
   fields <- c(...)
-  if (!length(fields)) fields <- colnames(x)
+  if (!length(fields)) fields <- datetime_parts
 
-  if (any(is.na(attr(x, "fields")[, fields])))
-    warning(
-      call. = FALSE,
-      "In ", format(deparse(sys.call(which = -1L)), envir = envir), " :\n",
-      wrap(
-        "Coercing partial_time, which will assume an imputation method. ",
-        "To avoid warnings, explicitly apply imputations with `impute_time()` ",
-        "prior to coersion, specifying datetime fields ",
-        spoken_list(fields, quote = TRUE),
-        "."
-      )
-    )
+  unknown <- is.na(vctrs::field(x, "pttm_mat")[, fields, drop = FALSE])
+  partial <- !is.na(x) & rowSums(unknown) > 0
+  if (!any(partial)) return(invisible(NULL))
+
+  lacking <- fields[colSums(unknown[partial, , drop = FALSE]) > 0]
+  warning(simpleWarning(
+    wrap(
+      "Converting a partial_time that is missing ",
+      spoken_list(lacking, quote = TRUE),
+      sprintf(" (%.f of %.f values). ", sum(partial), length(partial)),
+      "A missing hour, minute or second is read as zero, and a value with no ",
+      "year, month, day or UTC offset converts to NA. To choose the missing ",
+      "values, and to avoid this warning, use `impute_time()` before ",
+      "converting."
+    ),
+    call = sys.call(-1L)
+  ))
 }
 
 
@@ -103,28 +119,6 @@ spoken_list <- function(x, quote = FALSE, oxford = FALSE) {
     if (length(x) > 1 && oxford) ",",
     if (length(x) > 1) " and ",
     paste0(quote, x[length(x)], quote))
-}
-
-
-
-gmtoff <- function(tzone) {
-  if (is.numeric(tzone)) return(tzone)
-
-  if (!tzone %in% OlsonNames())
-    stop("Invalid timezone. Use `OlsonNames()` to see a list of valid time zones.")
-
-  date_stub <- lubridate::as_datetime("1970-01-01 00:00:00 GMT")
-
-  as.numeric(difftime(
-    date_stub,
-    lubridate::force_tz(date_stub, tzone = tzone),
-    units = "secs")) / 60
-}
-
-
-
-local_tz <- function() {
-  attr(as.POSIXlt(lubridate::now()), "tzone")
 }
 
 
@@ -200,4 +194,17 @@ extract <- function(x, ..., drop = TRUE, envir = parent.frame()) {
 #'
 .i <- function(x, dim, ...) {
   which(dimnames(x)[[dim]] %in% c(...))
+}
+
+
+
+# Stop with a classed error unless `x` is a single TRUE or FALSE.
+assert_flag <- function(x, arg) {
+  if (!is.logical(x) || length(x) != 1L || is.na(x)) {
+    stop(errorCondition(
+      paste0("`", arg, "` must be TRUE or FALSE."),
+      class = c("parttime_invalid_argument", "parttime_error")
+    ))
+  }
+  invisible(x)
 }

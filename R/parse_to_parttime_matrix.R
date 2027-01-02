@@ -3,7 +3,7 @@
 #' @details
 #' A format regular expression should separate the components of a valid
 #' datetime string, capturing strings which can be coerced to numeric values for
-#' each of the nine datetime fields:
+#' each of the seven datetime fields:
 #'
 #' `r paste(c("\\itemize{", sprintf("  \\item{\\code{%s}}", datetime_parts), "}"), collapse = "\n")`
 #'
@@ -20,14 +20,13 @@
 #'
 parse_to_parttime_matrix <- function(dates, regex = re_iso8601) {
   match <- regexpr(regex, as.character(dates), perl = TRUE)
+  start <- attr(match, "capture.start")
   matrix(
-    substring(
-      dates,
-      s <- attr(match, "capture.start"),
-      s + attr(match, "capture.length") - 1
-    ),
+    substring(dates, start, start + attr(match, "capture.length") - 1),
     nrow = length(dates),
-    dimnames = list(dates, colnames(s))
+    # stated, because no text gives no cells to count the columns from
+    ncol = ncol(start),
+    dimnames = list(dates, colnames(start))
   )
 }
 
@@ -49,11 +48,73 @@ clean_parsed_parttime_matrix <- function(m) {
   all_na <- apply(is.na(m), 1, all)
 
   if (any(tzhour_na)) {
-    gmt_offset <- interpret_tz(getOption("parttime.assume_tz_offset", NA))
+    gmt_offset <- assumed_tz_offset()
     m[!all_na & tzhour_na, "tzhour"] <- gmt_offset / 60
   }
 
   m[, datetime_parts, drop = FALSE]
+}
+
+
+
+#' Read the UTC offset a pattern captured
+#'
+#' @param m a character matrix of captures with the columns `tz` (the offset
+#'   as written), `tzpm` (its sign), `tzhour` and `tzmin`
+#' @return The offset in hours, `NA` where the text states none.  A `Z` or a
+#'   `z` is UTC.
+#' @noRd
+captured_tz_offset <- function(m) {
+  sign <- ifelse(m[, "tzpm"] == "-", -1, 1)
+  minutes <- as.numeric(m[, "tzmin"]) %|NA|% 0
+  hours <- sign * (as.numeric(m[, "tzhour"]) + minutes / 60)
+  hours[m[, "tz"] %in% c("Z", "z")] <- 0
+  hours
+}
+
+
+
+#' Keep a value read from text below the unit it is a part of
+#'
+#' A fraction with more digits than a double holds is rounded up to the next
+#' whole unit: the text `"59.99999999999999999"` is the number 60.  Such a
+#' value is kept a nanosecond below the unit, so that seconds stay within
+#' their minute.
+#'
+#' @param x a numeric vector, each value read from text that is below `unit`
+#' @param unit the value `x` stays below, one for all of `x` or one for each
+#' @return `x`, with each value that reached its unit a nanosecond below it
+#' @noRd
+cap_below <- function(x, unit) {
+  unit <- rep_len(unit, length(x))
+  reached <- which(x >= unit)
+  x[reached] <- unit[reached] - 1e-9
+  x
+}
+
+
+
+#' Find parsed values that name no real date-time
+#'
+#' A day is impossible when it is past the end of its month.  An unknown month
+#' may be any, so it allows 31 days, and February of an unknown year allows 29.
+#' A UTC offset is impossible outside -12:00 to +14:00, the range in use.
+#'
+#' @param x a matrix with the columns `year`, `month`, `day` and `tzhour`, as
+#'   numbers or as the text a pattern captured, before an assumed offset is
+#'   filled in: the offset judged is the one the text states
+#' @return A logical vector, `TRUE` for the rows that name no real date-time
+#' @noRd
+is_impossible_datetime <- function(x) {
+  x <- x[, c("year", "month", "day", "tzhour"), drop = FALSE]
+  storage.mode(x) <- "numeric"
+
+  last_day <- month_days(x)
+  last_day[is.na(x[, "month"])] <- 31
+  last_day[is.na(last_day)] <- 29
+
+  (!is.na(x[, "day"]) & x[, "day"] > last_day) |
+    (!is.na(x[, "tzhour"]) & (x[, "tzhour"] < -12 | x[, "tzhour"] > 14))
 }
 
 

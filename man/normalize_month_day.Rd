@@ -17,7 +17,10 @@ a vector of \code{partial_time} objects with normalized days of the month
 Normalize days in month back to day limit for a given month
 }
 \examples{
-x <- as.parttime(c("2019", "2019-02-31", "2019-01-05", "2016-02-31", "2016-01-05"))
+x <- as.parttime(c("2019", "2019-02", "2019-01-05", "2016-02", "2016-01-05"))
+# a day written into the field matrix is not checked, which is how
+# imputation leaves a day its month does not have
+vctrs::field(x, "pttm_mat")[c(2, 4), "day"] <- 31
 parttime:::normalize_month_day(x)
 
 }

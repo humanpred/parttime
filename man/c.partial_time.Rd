@@ -2,19 +2,35 @@
 % Please edit documentation in R/class_partial_time_c.R
 \name{c.partial_time}
 \alias{c.partial_time}
-\title{Concatenate parttimes}
+\title{Concatenate partial_time objects}
 \usage{
 \method{c}{partial_time}(...)
 }
 \arguments{
-\item{...}{objects to be concatenated.  All \code{\link[base]{NULL}} entries
-    are dropped before method dispatch unless at the very beginning of the
-    argument list.}
+\item{...}{\code{partial_time} objects to concatenate, character vectors, or
+values of a class that has a common type with a \code{partial_time}.  The first
+must be a \code{partial_time}.}
 }
 \value{
-A \code{partial_time} vector. An error is raised if any other class object
-is attempted to be concatenated.
+A \code{partial_time} object.
 }
 \description{
-Concatenate parttimes
+A character vector among the arguments is converted with \code{\link[=as.parttime]{as.parttime()}},
+which warns of text it cannot parse and gives a missing value for it.  A
+\code{Date} or a \code{POSIXct} is converted through the common type it has with a
+\code{partial_time}; see \link{vec_ptype2.partial_time}.  Any other class is an error.
+}
+\details{
+\code{c()} chooses its method by its first argument alone, so this method is
+reached only when that is a \code{partial_time}: \code{c("2020", x)} is base R's
+concatenation of text and does not give a \code{partial_time}.
+
+Text is converted here and nowhere else.  \code{\link[vctrs:vec_c]{vctrs::vec_c()}},
+\code{dplyr::bind_rows()} and the other functions built on vctrs refuse to
+combine a \code{partial_time} with text.
+}
+\examples{
+c(as.parttime("2015-04"), as.parttime("2016-08-01"))
+c(as.parttime("2015-04"), "2016-08-01", as.Date("2017-01-01"))
+
 }
