@@ -2,8 +2,7 @@
 #'
 #' @details
 #' A format regular expression should separate the components of a valid
-#' datetime string, capturing strings which can be coerced to numeric values for
-#' each of the seven datetime fields:
+#' datetime string, capturing the text of each of the seven datetime fields:
 #'
 #' `r paste(c("\\itemize{", sprintf("  \\item{\\code{%s}}", datetime_parts), "}"), collapse = "\n")`
 #'
@@ -18,11 +17,11 @@
 #' [as.parttime()] reads each captured text as a number.  A month may also be
 #' its English name or the three-letter abbreviation of it, in any case
 #' (`"NOV"`, `"november"`), and `tzhour` may be hours, `"Z"`, `"UTC"`, `"GMT"`
-#' or an offset such as `"+05:30"` or `"-0400"`.  A value with any other text captured for a field,
-#' such as `"UN"` for a day, is not parsed, and is reported through `on.na`.  To
-#' read such text as an unknown field, match it outside the group, as
-#' `(?:UN|(?<day>\\d{1,2}))` does.  A year is taken as it is written, so `"20"`
-#' is the year 20.
+#' or an offset such as `"+05:30"` or `"-0400"`.  A value with any other text
+#' captured for a field, such as `"UN"` for a day, is not parsed, and is
+#' reported through `on.na`.  To read such text as an unknown field, match it
+#' outside the group, as `(?:UN|(?<day>\\d{1,2}))` does.  A year is taken as it
+#' is written, so `"20"` is the year 20.
 #'
 #' @param dates character vector of dates to parse for iso8601 components
 #' @param regex A regular expression used for parsing parttime strings. Defaults

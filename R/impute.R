@@ -386,7 +386,8 @@ impute_fitted <- function(x, time, tz, dots, res = NULL, fit, up_to = "year",
         " imputed with an unknown year, given the placeholder year ",
         "0000 (minimum and middle) or 9999 (maximum).  Give `not_before` ",
         "(minimum and middle) or `not_after` (maximum and middle) to supply ",
-        "the year, or `up_to` to leave such values NA."
+        "the year, or `up_to` to leave such values NA.  Bounds that no time of ",
+        "a value meets together are set aside, and give no year."
       ),
       "parttime_impute_unknown_year"
     )

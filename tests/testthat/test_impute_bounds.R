@@ -240,6 +240,7 @@ test_that("bounds each met alone but not together are both set aside", {
   # the bounds so set aside give an unknown year its placeholder
   expect_warning(
     out <- impute_date_min(parttime(NA, 3, 1), not_before = as.Date("2019-05-10"), not_after = as.Date("2019-05-20")),
+    "meets together are set aside",
     class = "parttime_impute_unknown_year"
   )
   expect_identical(as.character(out), "0000-03-01")
