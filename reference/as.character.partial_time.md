@@ -53,6 +53,12 @@ A character vector as long as `x`.
   reads that form and the default parser does not, so such a value is
   read back with `as.parttime(text, format = parse_cdisc_datetime)`.
 
+- A year below 0000 is written with a `-` and a year above 9999 with a
+  `+`, with four digits at least: `"-0044"`, `"-12345"`, `"+12345"`. A
+  year of five or six digits is an expanded year of ISO 8601, which the
+  default parser reads only when asked, so such a value is read back
+  with `as.parttime(text, expanded_years = TRUE)`.
+
 - A missing value is `NA_character_`.
 
 The text is not read back when no parser has a form for it. It is then
@@ -66,11 +72,12 @@ written in such a form are:
   which are written `"2019+05:30"`, `"2019-03+05:30"` and
   `"2019-03-04+05:30"`. ISO 8601 has an offset only after a time;
 
-- a value with a field unknown before a known one and a negative year,
-  `"-0044---15"`. The CDISC parser does not read a signed year;
+- a year of seven digits or more, beyond -999999 to +999999, the range
+  of the expanded years that the default parser reads;
 
-- a year of more than four digits, such as the year 10000 that ends the
-  timespan of the year 9999;
+- a value with a field unknown before a known one and a signed year,
+  `"-0044---15"` or `"+12345---15"`. The CDISC parser does not read a
+  signed year;
 
 - an offset outside -12:00 to +14:00, which a value cast from a
   `POSIXct` in the local mean time of its zone can hold.

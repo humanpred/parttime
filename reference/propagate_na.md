@@ -5,7 +5,7 @@ Propegate field missingness from higher to lower resolution
 ## Usage
 
 ``` r
-propagate_na(x, keep_tz = FALSE)
+propagate_na(x)
 ```
 
 ## Arguments
@@ -14,11 +14,6 @@ propagate_na(x, keep_tz = FALSE)
 
   a vector of parttime objects with days which may exceed viable days of
   month
-
-- keep_tz:
-
-  logical indicating whether to retain timezone fields, even if other
-  fields are missing
 
 ## Value
 

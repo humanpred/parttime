@@ -79,7 +79,7 @@ and second in UTC, one row per element.</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The key is the date and time of each value as it reads in UTC, compared
-field by field from the year down.</p><ul><li><p>A value recorded with a UTC offset is converted with <code><a href="to_gmt.html">to_gmt()</a></code>, so
+field by field from the year down.</p><ul><li><p>A value recorded with a UTC offset is converted to UTC, so
 <code>10:00+05:00</code>, which is 05:00 in UTC, comes before <code>08:00Z</code>.  <code>&lt;</code> makes the
 same conversion, so for values with every field known the order agrees
 with <code>&lt;</code>.  Only the key is converted: the values keep the offset they were

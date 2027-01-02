@@ -26,9 +26,9 @@ format_field_matrix(
 
 - tz:
 
-  a `logical` value indicating whether to include the UTC offset of each
-  element. By default, an offset is displayed where it is known and
-  differs from the assumed offset (see
+  `TRUE` to write the UTC offset of every element that has one, `FALSE`
+  to write none; anything else is an error. By default, an offset is
+  displayed where it is known and differs from the assumed offset (see
   [parttime_options](https://humanpred.github.io/parttime/reference/parttime_options.md)),
   so the text of an element does not depend on the other elements. The
   two are compared in whole minutes, so an offset within half a minute

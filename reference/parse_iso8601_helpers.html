@@ -67,7 +67,11 @@ or manipulating these less canonical representations.</p>
 <span></span>
 <span><span class="fu">is_missing_iso8601_week</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
 <span></span>
+<span><span class="fu">iso8601_week1_monday</span><span class="op">(</span><span class="va">year</span><span class="op">)</span></span>
+<span></span>
 <span><span class="fu">recalc_ymd_from_weekday</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">recalc_ym_from_week</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">recalc_md_from_yearday</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
 <span></span>
@@ -99,6 +103,15 @@ non-missing values in specific fields.</p>
 
 <p>Test whether rows of the matrix give a week that their year does not have.
 A year has 52 or 53 ISO 8601 weeks, numbered from 1.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="iso-week-monday">iso8601_week1_monday<a class="anchor" aria-label="anchor" href="#iso-week-monday"></a></h2>
+
+
+<p>The Monday of week 1 of each year, in days from 1970-01-01.  The day counts
+of <code>civil_to_days()</code> hold for any year, where <code><a href="https://lubridate.tidyverse.org/reference/make_datetime.html" class="external-link">lubridate::make_date()</a></code>
+gives wrong dates for the years of six digits that an expanded year can
+have.</p>
     </div>
     <div class="section level2">
     <h2 id="recalc-functions">recalc_* functions<a class="anchor" aria-label="anchor" href="#recalc-functions"></a></h2>

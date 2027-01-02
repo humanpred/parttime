@@ -58,7 +58,8 @@ one, which makes <code>as.parttime(as.Date("2001-01-01"))</code> and
 <span>  <span class="va">...</span>,</span>
 <span>  missing_year <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  missing_month <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  missing_day <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  missing_day <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  on.na <span class="op">=</span> <span class="st">"warning"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -86,6 +87,12 @@ the length of <code>x</code>, marking the elements whose component was never
 collected.  A <code>Date</code> carries no time of day and names no instant, so the
 time components and the UTC offset are missing already and take no
 argument.</p></dd>
+
+
+<dt id="arg-on-na">on.na<a class="anchor" aria-label="anchor" href="#arg-on-na"></a></dt>
+<dd><p>a <code>function</code> used to signal a condition for new <code>NA</code> values
+introduced by coercion, a <code>character</code> value among <code>"error"</code>, <code>"warning"</code> or
+<code>"suppress"</code> (for silencing messages) or <code>NULL</code> equivalent to <code>"suppress"</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

@@ -17,6 +17,43 @@
   pillar 1.4.0 or later is now required.
   ([@billdenney](https://github.com/billdenney))
 
+- Subtracting one partial time from another gives a `partial_difftime`,
+  the range of differences between the times the two can denote:
+  `as.parttime("2020-03") - as.parttime("2020-02-15")` is
+  `(14, 46) days`
+  ([\#42](https://github.com/humanpred/parttime/issues/42)). A `Date`, a
+  `POSIXct` or text on either side is read as a partial time, and
+  timespans subtract by the times they hold;
+  [`diff()`](https://rdrr.io/r/base/diff.html) of a partial time works
+  the same way, where it was an error. An unknown year leaves the
+  difference unbounded, and an unknown UTC offset is read at the assumed
+  offset, or as -12:00 to +14:00 where none is assumed.
+  [`units()`](https://rdrr.io/r/base/units.html), `as.numeric(units =)`,
+  [`lower()`](https://humanpred.github.io/parttime/reference/lower.md),
+  [`upper()`](https://humanpred.github.io/parttime/reference/lower.md)
+  and [`as.difftime()`](https://rdrr.io/r/base/difftime.html) read it,
+  and it compares with a `difftime` as an uncertain logical that
+  [`definitely()`](https://humanpred.github.io/parttime/reference/definitely.md)
+  and
+  [`possibly()`](https://humanpred.github.io/parttime/reference/possibly.md)
+  resolve. It has no order, and arithmetic on it is an error of class
+  `parttime_undefined_op`.
+
+- Every operator between a partial time, a timespan or a partial
+  difftime and a lubridate `Period`, `Duration` or `Interval`, in either
+  order, stops with an error of class `parttime_undefined_op`, but
+  adding a `Period` to a partial time and subtracting one from it, which
+  work as before. They stopped with untyped errors that differed by
+  operator and order.
+
+- [`pmin()`](https://rdrr.io/r/base/Extremes.html) and
+  [`pmax()`](https://rdrr.io/r/base/Extremes.html) of timespans stop
+  with an error of class `parttime_timespan_unsupported`, as
+  [`min()`](https://rdrr.io/r/base/Extremes.html) and
+  [`max()`](https://rdrr.io/r/base/Extremes.html) do. They gave a result
+  that depended on the order of the arguments, as timespans have no
+  order.
+
 - Bring the tooling up to date
   ([\#59](https://github.com/humanpred/parttime/issues/59)).
 
@@ -58,6 +95,52 @@
 
 - Impute the latest time as a whole second
   ([\#74](https://github.com/humanpred/parttime/issues/74)).
+
+- The parsers have a “Parsers” section on the reference page, and the
+  `format` argument of
+  [`as.parttime()`](https://humanpred.github.io/parttime/reference/as.parttime.md)
+  names them and says how to give a regular expression of your own
+  ([\#46](https://github.com/humanpred/parttime/issues/46)).
+
+- A regular expression given as `format` may name only some of the
+  fields, which are then unknown, where a pattern with a group that has
+  no name stopped with “subscript out of bounds”. Text the strict ISO
+  8601 parser does not read, such as a month or a day written with one
+  digit, is read so:
+  `as.parttime(c("2024-7-3", "2022-5"), format = "^(?<year>\\d{4})(-(?<month>\\d{1,2})(-(?<day>\\d{1,2}))?)?$")`
+  is 2024-07-03 and 2022-05. A pattern that names none of the fields is
+  an error of class `parttime_invalid_argument`
+  ([\#56](https://github.com/humanpred/parttime/issues/56)).
+
+- An ISO 8601 week date with no weekday keeps the fields that all seven
+  days of the week share, where it kept only the year as written:
+  `"2009-W02"` (5 to 11 January) is 2009-01, `"2005-W13"` (28 March to 3
+  April) is 2005, and `"2009-W01"` (29 December 2008 to 4 January 2009),
+  which has no year in common, is `NA`. One warning, of the class
+  `parttime_week_resolution`, names the weeks that keep their shared
+  fields and those made `NA`; the option `parttime.as_error` can raise
+  it as an error. A week date with a weekday, and
+  [`as.timespan()`](https://humanpred.github.io/parttime/reference/as.timespan.md)
+  of a week, are unchanged
+  ([\#50](https://github.com/humanpred/parttime/issues/50)).
+
+- [`parse_iso8601_datetime()`](https://humanpred.github.io/parttime/reference/parse_parttime.md)
+  has the argument `expanded_years`, which
+  [`as.parttime()`](https://humanpred.github.io/parttime/reference/as.parttime.md)
+  and
+  [`as.timespan()`](https://humanpred.github.io/parttime/reference/as.timespan.md)
+  pass on. With `expanded_years = TRUE` it reads a year below 0000 or
+  above 9999 written as ISO 8601 writes an expanded year, with a sign
+  and five or six digits (`"+12345"`, `"-12345-06-07"`), in the extended
+  form or as a year alone, so years from -999999 to +999999. By default
+  such a year is a parse failure, as before. A year above 9999 is
+  written with a `+` by
+  [`format()`](https://rdrr.io/r/base/format.html),
+  [`as.character()`](https://rdrr.io/r/base/character.html) and
+  [`print()`](https://rdrr.io/r/base/print.html) (`"+12345"`), so that
+  `as.parttime(as.character(x), expanded_years = TRUE)` reads it back,
+  and `as.timespan("+10000", expanded_years = TRUE)` the end of the year
+  9999 ([\#49](https://github.com/humanpred/parttime/issues/49)).
 
 - A value recorded without a UTC offset is assumed to be in UTC without
   the package setting an option or printing a message when it loads, so
@@ -386,12 +469,14 @@
   [`as.parttime()`](https://humanpred.github.io/parttime/reference/as.parttime.md)
   first.
 
-- parttime requires vctrs 0.4.0 or later, where it asked for 0.2.0.
+- parttime requires vctrs 0.5.0 or later, where it asked for 0.2.0.
   Assignment with `x[i] <- value` needs
   `vctrs::vec_as_location(missing = "error")` to refuse every form of
-  `NA` index, and ordering needs
+  `NA` index, ordering needs
   [`vctrs::vec_order()`](https://vctrs.r-lib.org/reference/vec_order.html)
-  to use the comparison proxy of the class.
+  to use the comparison proxy of the class, and the tests use
+  [`vctrs::vec_detect_missing()`](https://vctrs.r-lib.org/reference/missing.html).
+  The tests need testthat 3.1.5 or later.
 
 - [`as.POSIXct()`](https://rdrr.io/r/base/as.POSIXlt.html),
   [`as.POSIXlt()`](https://rdrr.io/r/base/as.POSIXlt.html),
@@ -573,6 +658,432 @@
 - The package states that it needs lubridate 1.7.0, the first version
   whose `wday()` takes the `week_start` that reading an ISO 8601 week
   date uses.
+
+- Attaching `parttime` no longer exports its own
+  [`start()`](https://rdrr.io/r/stats/start.html) or
+  [`end()`](https://rdrr.io/r/stats/start.html) generics and therefore
+  no longer masks [`stats::start()`](https://rdrr.io/r/stats/start.html)
+  and [`stats::end()`](https://rdrr.io/r/stats/start.html) for `ts` and
+  other objects; [`start()`](https://rdrr.io/r/stats/start.html) and
+  [`end()`](https://rdrr.io/r/stats/start.html) methods for `timespan`
+  objects are registered directly on
+  [`stats::start`](https://rdrr.io/r/stats/start.html) and
+  [`stats::end`](https://rdrr.io/r/stats/start.html).
+
+- [`impute_time()`](https://humanpred.github.io/parttime/reference/impute_time.md)
+  and the functions beside it no longer erase recorded fields when
+  `tz = NA` is supplied.
+
+- Assigning a `partial_time` cast from an unnamed matrix into another
+  `partial_time` (`x[i] <- v`, `x[[i]] <- v`,
+  [`pmax()`](https://rdrr.io/r/base/Extremes.html),
+  [`pmin()`](https://rdrr.io/r/base/Extremes.html)) no longer errors
+  with `"replacement has length zero"`.
+
+- Parse-failure warnings with strings longer than the console width no
+  longer crash when formatting examples.
+
+- [`to_gmt()`](https://humanpred.github.io/parttime/reference/to_gmt.md)
+  computes offset shifts in whole minutes rather than floating-point
+  hour remainders, avoiding off-by-one-minute results for offsets such
+  as `+05:10`.
+
+- `parttime(NA)` and any `partial_time` row with no date or time field
+  carry no UTC offset, making them identical to
+  `as.parttime(NA_character_)` and recognized as missing by
+  [`vctrs::vec_detect_missing()`](https://vctrs.r-lib.org/reference/missing.html),
+  [`dplyr::coalesce()`](https://dplyr.tidyverse.org/reference/coalesce.html),
+  and
+  [`includes()`](https://humanpred.github.io/parttime/reference/includes.md).
+
+- [`impute_time()`](https://humanpred.github.io/parttime/reference/impute_time.md)
+  with named field arguments in `...` now honors `tz` when `tzhour` is
+  omitted, and validates those field arguments for type and range with a
+  classed error naming the offending field.
+
+- [`impute_time()`](https://humanpred.github.io/parttime/reference/impute_time.md)
+  on a matrix now delegates to the `partial_time` method, handling
+  multi-row `time`, `res`, named field arguments, month-end day
+  normalization, and preserving all-`NA` rows.
+
+- [`vctrs::vec_cast()`](https://vctrs.r-lib.org/reference/vec_cast.html),
+  [`vctrs::vec_ptype2()`](https://vctrs.r-lib.org/reference/vec_ptype2.html),
+  [`vctrs::vec_c()`](https://vctrs.r-lib.org/reference/vec_c.html), and
+  [`c()`](https://rdrr.io/r/base/c.html) now support `POSIXlt` alongside
+  `Date` and `POSIXct`.
+
+- [`reflow_fields()`](https://humanpred.github.io/parttime/reference/reflow_fields.md)
+  and replacement accessors such as `second(x) <- ...` keep seconds in
+  `[0, 60)` instead of producing `60` for tiny negative floating-point
+  values near zero.
+
+- Basic-format ISO 8601 parsing no longer allows fractional time digits
+  to backtrack into seconds, refusing strings such as
+  `"20190101T1230.545.12"`.
+
+- `format.timespan()` now forwards `verbose` and `...` (including `tz`)
+  to the bound formatter.
+
+- [`as.parttime()`](https://humanpred.github.io/parttime/reference/as.parttime.md)
+  now honors `on.na` for `POSIXct`, `POSIXlt`, and `Date` inputs as well
+  as character and matrix inputs.
+
+- [`parttime()`](https://humanpred.github.io/parttime/reference/parttime.md)
+  now rejects non-numeric field arguments (such as factors, non-`NA`
+  logicals, `Date` objects, lists, and character vectors) with a classed
+  error naming the field.
+
+- ISO 8601 parsing now requires whitespace separating date and time to
+  be followed by a digit, refusing strings such as
+  `"2019-01-01 +05:00"`, `"2019-01-01 Z"`, `"2019-01-01 "`, and
+  `"2005-W13 "` consistently in
+  [`as.parttime()`](https://humanpred.github.io/parttime/reference/as.parttime.md)
+  and
+  [`as.timespan()`](https://humanpred.github.io/parttime/reference/as.timespan.md).
+
+- Field assignment `x[i, j] <- value` (with `reflow = TRUE` or `FALSE`)
+  now rejects non-numeric `value` with a classed error instead of
+  coercing the internal field matrix to character.
+
+- Replacement accessors (`year(x) <- value`, etc.) now use the same
+  numeric field check as
+  [`parttime()`](https://humanpred.github.io/parttime/reference/parttime.md)
+  and `x[i, j] <- value`, raising `parttime_invalid_field_type` for
+  non-numeric inputs while accepting numeric objects such as `I(2019)`.
+
+- Assigning `NA` to the last remaining date or time field via a
+  replacement accessor (`year(x) <- NA`) or matrix field assignment
+  (`x[1, "year"] <- NA`) now clears `tzhour` so the resulting value is
+  wholly missing and detected by
+  [`vctrs::vec_detect_missing()`](https://vctrs.r-lib.org/reference/missing.html).
+
+- [`tz()`](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md)
+  now converts stored UTC offsets to whole minutes consistently with
+  [`to_gmt()`](https://humanpred.github.io/parttime/reference/to_gmt.md)
+  and formatting, avoiding floating-point drift for fractional-hour
+  offsets such as `+05:10`.
+
+- [`year()`](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md),
+  [`month()`](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md),
+  [`mday()`](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md),
+  [`day()`](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md),
+  [`hour()`](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md),
+  [`minute()`](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md),
+  [`second()`](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md),
+  [`tz()`](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md),
+  `mday<-` and `tz<-` pass any object other than a partial time to the
+  lubridate function of the same name, so `year(Sys.Date())` works when
+  parttime is attached after lubridate, where it stopped with “no
+  applicable method”. Arguments such as `month(x, label = TRUE)` are
+  passed on for those objects; for a partial time an argument beyond `x`
+  is an error of class `parttime_invalid_argument`. A timespan still has
+  no accessor, to read or to replace a field, and now says so with an
+  error of class `parttime_timespan_unsupported`.
+
+- `format(x, tz = )` takes a single `TRUE` or `FALSE`, and stops with an
+  error of class `parttime_invalid_argument` for anything else, where
+  `NA` stopped with an unrelated error, text wrote `"NA"` in place of
+  every offset, and a vector was matched to the elements out of step
+  where `x` had a missing value.
+
+- [`as.POSIXct()`](https://rdrr.io/r/base/as.POSIXlt.html),
+  [`as.POSIXlt()`](https://rdrr.io/r/base/as.POSIXlt.html),
+  [`as.Date()`](https://rdrr.io/r/base/as.Date.html) and
+  [`as.double()`](https://rdrr.io/r/base/double.html) convert a value in
+  a year before 0000 or after 9999 to its instant, where it gave `NA`
+  with no warning. The `...` of these conversions is documented as
+  ignored: it was passed to
+  [`strptime()`](https://rdrr.io/r/base/strptime.html), which takes no
+  further arguments.
+
+- [`impute_time()`](https://humanpred.github.io/parttime/reference/impute_time.md)
+  keeps 29 February of an unknown year, where it changed the day to the
+  28th, as in `impute_time(parttime(NA, 2, 29), hour = 10)`.
+
+- Adding or subtracting a missing lubridate period gives a value that is
+  wholly missing, its UTC offset included, so
+  [`vctrs::vec_detect_missing()`](https://vctrs.r-lib.org/reference/missing.html)
+  and
+  [`dplyr::coalesce()`](https://dplyr.tidyverse.org/reference/coalesce.html)
+  treat it as missing. It kept the offset.
+
+- [`definitely()`](https://humanpred.github.io/parttime/reference/definitely.md),
+  [`possibly()`](https://humanpred.github.io/parttime/reference/possibly.md)
+  and [`as.logical()`](https://rdrr.io/r/base/logical.html) of a
+  comparison take one resolution, a field name or a whole column number,
+  and stop with an error of class `parttime_invalid_argument` for
+  anything else. Two names or none stopped with an unrelated error, and
+  `by = 1.5` was read as column 1.
+
+- [`as.parttime()`](https://humanpred.github.io/parttime/reference/as.parttime.md)
+  and
+  [`as.timespan()`](https://humanpred.github.io/parttime/reference/as.timespan.md)
+  refuse a list, as they refused `list("2019")`, where `list(NA)` and
+  [`list()`](https://rdrr.io/r/base/list.html) became a missing or an
+  empty value.
+
+- [`as.POSIXct()`](https://rdrr.io/r/base/as.POSIXlt.html),
+  [`as.POSIXlt()`](https://rdrr.io/r/base/as.POSIXlt.html),
+  [`as.Date()`](https://rdrr.io/r/base/as.Date.html) and
+  [`as.double()`](https://rdrr.io/r/base/double.html) keep the whole
+  fraction of a second, where they rounded it to the millisecond.
+  `"2024-03-10T23:59:59.9996Z"` converts to the last millisecond of 10
+  March and [`as.Date()`](https://rdrr.io/r/base/as.Date.html) gives
+  `2024-03-10`, where both were in 11 March.
+
+- [`as.Date()`](https://rdrr.io/r/base/as.Date.html) of a value with a
+  date and no time of day gives the date written, whatever its UTC
+  offset and whether or not it has one, without a warning. It gave the
+  date of midnight at that offset, which was the day before for an
+  offset ahead of `tz` (`"2019-03-04"` at +05:30 gave `2019-03-03`), and
+  `NA` with a warning for a value with no offset.
+
+- An open end of a timespan prints as `..`, as ISO 8601-2 writes it:
+  `timespan("2019", NA)` prints `[2019 — ..)`, where it printed
+  `[2019 — ????-??-?? ??:??:??)` even with `verbose = FALSE`.
+
+- [`is.timespan()`](https://humanpred.github.io/parttime/reference/is.timespan.md)
+  is deprecated and will be removed in a future release: use
+  [`is_timespan()`](https://humanpred.github.io/parttime/reference/is_timespan.md).
+  It masks
+  [`lubridate::is.timespan()`](https://lubridate.tidyverse.org/reference/is.timespan.html),
+  which asks whether an object is a lubridate duration, period or
+  interval, so its answer depended on which package was attached last.
+  Each call now warns with a warning of class `parttime_deprecated`.
+
+- [`sort()`](https://rdrr.io/r/base/sort.html),
+  [`order()`](https://rdrr.io/r/base/order.html),
+  [`xtfrm()`](https://rdrr.io/r/base/xtfrm.html),
+  [`rank()`](https://rdrr.io/r/base/rank.html),
+  [`is.unsorted()`](https://rdrr.io/r/base/is.unsorted.html),
+  [`min()`](https://rdrr.io/r/base/Extremes.html),
+  [`max()`](https://rdrr.io/r/base/Extremes.html) and
+  [`range()`](https://rdrr.io/r/base/range.html) of a `timespan` vector
+  are errors of class `parttime_timespan_unsupported`, as is
+  [`vctrs::vec_compare()`](https://vctrs.r-lib.org/reference/vec_compare.html).
+  Timespans can overlap and have no one order;
+  [`sort()`](https://rdrr.io/r/base/sort.html) returned an empty vector
+  and [`min()`](https://rdrr.io/r/base/Extremes.html) an arbitrary
+  element. Order timespans by
+  [`start()`](https://rdrr.io/r/stats/start.html) or
+  [`end()`](https://rdrr.io/r/stats/start.html).
+
+- Timespans have `==` and `!=`: two timespans are equal when they are
+  the same interval, with the same start and end, each included or
+  excluded alike, and an open end equal only to another open end. The
+  answer is `NA` where an unknown UTC offset or year decides it, and
+  [`definitely()`](https://humanpred.github.io/parttime/reference/definitely.md)
+  and
+  [`possibly()`](https://humanpred.github.io/parttime/reference/possibly.md)
+  read it at each field with `by`. As with `<`, both sides must be
+  timespans. [`unique()`](https://rdrr.io/r/base/unique.html),
+  [`duplicated()`](https://rdrr.io/r/base/duplicated.html),
+  [`match()`](https://rdrr.io/r/base/match.html), `%in%` and
+  [`vctrs::vec_equal()`](https://vctrs.r-lib.org/reference/vec_equal.html)
+  find identical records instead, and vctrs orders the records by their
+  start and then their end, so dplyr’s
+  [`distinct()`](https://dplyr.tidyverse.org/reference/distinct.html),
+  joins and
+  [`arrange()`](https://dplyr.tidyverse.org/reference/arrange.html) work
+  on a timespan column;
+  [`?timespan_identity`](https://humanpred.github.io/parttime/reference/timespan_identity.md)
+  and
+  [`?timespan_order`](https://humanpred.github.io/parttime/reference/timespan_order.md)
+  say how these differ from `==` and `<`.
+
+- An operator that a class does not define stops with an error of class
+  `parttime_undefined_op`.
+
+- An empty timespan, such as `timespan(t, t)` with its end excluded,
+  compares at its one bound: `<` with `timespan(t, t, c(TRUE, TRUE))` is
+  `FALSE` at every resolution, where it could be `TRUE` by year.
+
+- The
+  [`impute_time_min()`](https://humanpred.github.io/parttime/reference/impute_time.md),
+  [`impute_time_max()`](https://humanpred.github.io/parttime/reference/impute_time.md)
+  and
+  [`impute_time_mid()`](https://humanpred.github.io/parttime/reference/impute_time.md)
+  families stop with an error of class `parttime_invalid_argument` when
+  given a `time`, as they impute from their own.
+
+- [`to_gmt()`](https://humanpred.github.io/parttime/reference/to_gmt.md)
+  of a vector in which a value of unknown year carries into another day
+  no longer stops with “row names contain missing values”.
+
+- [`to_gmt()`](https://humanpred.github.io/parttime/reference/to_gmt.md)
+  leaves a value that stops before the fields its offset moves at its
+  own offset, as it leaves a value whose offset is unknown.
+  `"2020-01-01T10+05:30"` lies between 04:30 and 05:30 in UTC and has no
+  single UTC hour; it was given hour 05. A date with an offset other
+  than zero has no single UTC date, and was given offset zero with its
+  date unchanged. [`sort()`](https://rdrr.io/r/base/sort.html),
+  [`order()`](https://rdrr.io/r/base/order.html),
+  [`min()`](https://rdrr.io/r/base/Extremes.html),
+  [`max()`](https://rdrr.io/r/base/Extremes.html) and
+  [`range()`](https://rdrr.io/r/base/range.html) place such values as
+  before.
+
+- Imputation never changes a recorded day.
+  [`impute_time_max()`](https://humanpred.github.io/parttime/reference/impute_time.md)
+  of 29 February of an unknown year gives 9996-02-29, where it gave
+  9999-02-28, and
+  [`impute_date_mid()`](https://humanpred.github.io/parttime/reference/impute_time.md)
+  of the 31st of an unknown month gives 31 July, where it gave 30 June.
+  An imputation from any other `time`, or from fields given in `...`,
+  that would leave a recorded day in a month without it is an error of
+  class `parttime_impute_day_conflict`, where the day was clamped to the
+  end of the month. The end of the timespan of 29 February of an unknown
+  year is in 9996, where it was 9999-03-02.
+
+- In `<`, `<=`, `>`, `>=` and `==`, an unknown year can be any year and
+  an open end of a timespan reaches before or after any time. They stood
+  for the years 0000 and 9999, so
+  `parttime(month = 3) < parttime(-1, 1, 1)` was `FALSE`, and
+  `as.timespan("-0044-03-15") < timespan(NA, "2015")` was `TRUE` where
+  [`includes()`](https://humanpred.github.io/parttime/reference/includes.md)
+  finds it inside; both are now `NA`. An end given explicitly is a bound
+  whatever its year, so `timespan(NA, "9999")` is before year 10001;
+  only the end that
+  [`as.timespan()`](https://humanpred.github.io/parttime/reference/as.timespan.md)
+  gives a value whose year is unknown is open, which a timespan records
+  in its new `tmspn_open_end` field.
+
+- [`includes()`](https://humanpred.github.io/parttime/reference/includes.md)
+  treats the ends of a timespan as the comparisons do: a start or end
+  whose year is unknown, and the end of the timespan of a value whose
+  year is unknown, are unbounded. `timespan(parttime(NA, 3, 1), "2020")`
+  includes `"-0044-03-15"`, and `timespan("2000", "9999")` does not
+  include `parttime(NA, 3, 1)`; an unknown year stood for 0000 to 9999.
+
+- `==` and `!=` at a field resolution
+  (`definitely(x == y, by = "year")`) treat as uncertain every field
+  that an unknown UTC offset, anything from -12:00 to +14:00, can
+  change. Only the last known field was, so 1 January 2019 with an
+  unknown offset was definitely in the same year as itself while 2019
+  was not; both are now uncertain, and 15 June 2019 is still definitely
+  in June.
+
+- `<`, `<=`, `>` and `>=` answer at a field resolution
+  (`definitely(x < y, by = "year")`) by comparing the two values
+  truncated to that field. `"2019" < "2020"` was `NA` by year and is now
+  `TRUE`, and `"2019-05" < "2019-06"` was `NA` by month and is now
+  `TRUE` (and `FALSE` by year). The help of
+  [`definitely()`](https://humanpred.github.io/parttime/reference/definitely.md)
+  says what `by` means for each operator.
+
+- [`coarsest_unknown()`](https://humanpred.github.io/parttime/reference/coarsest_unknown.md)
+  gives the coarsest date or time field of each value that is not known,
+  the field an imputation starts from. Its help shows how to derive the
+  CDISC date and time imputation flags (–DTF, –TMF) from it.
+
+- Every `impute_*()` function takes `up_to`, the coarsest field it
+  imputes: `impute_date_min(x, up_to = "day")` imputes the day only, and
+  gives `NA` where the year or the month is unknown. The default,
+  `"year"`, imputes every field, as before.
+
+- [`impute_time_min()`](https://humanpred.github.io/parttime/reference/impute_time.md)
+  and
+  [`impute_date_min()`](https://humanpred.github.io/parttime/reference/impute_time.md)
+  take `not_before`, and
+  [`impute_time_max()`](https://humanpred.github.io/parttime/reference/impute_time.md)
+  and
+  [`impute_date_max()`](https://humanpred.github.io/parttime/reference/impute_time.md)
+  take `not_after`: the earliest (latest) time the known fields allow
+  that is not before (after) the bound, such as an event imputed to no
+  earlier than a first dose. A bound never changes a known field, is set
+  aside where the value cannot meet it, and gives an unknown year. It is
+  a `POSIXct`, a `Date` or a `partial_time` known to the second.
+
+- [`impute_time_mid()`](https://humanpred.github.io/parttime/reference/impute_time.md)
+  and
+  [`impute_date_mid()`](https://humanpred.github.io/parttime/reference/impute_time.md)
+  changed: they now give the time nearest the middle of the timespan a
+  value denotes, where they gave the fields of 15 June at 12:30:30.
+  `"2019"` was 15 June 2019 at 12:30:30 and is now 2 July 2019 at
+  12:00:00; `"2019-02"` was 15 February at 12:30:30 and is now 15
+  February at 00:00:00; `"2019-04"` is now 16 April at 00:00:00; a known
+  date was imputed 12:30:30 and is now 12:00:00. A known day of an
+  unknown month moves too: the 30th of an unknown month of 2020 was 30
+  June and is now 30 July, as the 30ths of 2020 run from 30 January to
+  30 December, whose middle is 16 July. They take `not_before` and
+  `not_after`, which move the middle into the bounds and supply an
+  unknown year. A `not_before` later than `not_after` is an error; a
+  bound the value cannot meet is set aside, and both are where each is
+  met alone but not together.
+
+- [`impute_time_min()`](https://humanpred.github.io/parttime/reference/impute_time.md),
+  [`impute_time_max()`](https://humanpred.github.io/parttime/reference/impute_time.md),
+  [`impute_time_mid()`](https://humanpred.github.io/parttime/reference/impute_time.md)
+  and their `impute_date_*()` forms warn, with class
+  `parttime_impute_unknown_year`, when they give an unknown year its
+  placeholder (0000 or 9999), once per call with the number of values.
+  The new option `parttime.as_error`, a character vector of condition
+  classes, raises such warnings as errors of the same class. It may name
+  only parttime’s warning classes; anything else is an error of class
+  `parttime_invalid_argument` from
+  [`as.parttime()`](https://humanpred.github.io/parttime/reference/as.parttime.md),
+  [`as.timespan()`](https://humanpred.github.io/parttime/reference/as.timespan.md)
+  and the imputation functions.
+
+- The warning that values could not be parsed is now two classed
+  warnings: `parttime_impossible_date` for a value read and judged to
+  name no real date-time (`"2021-02-29"`, a week its year does not have,
+  an offset with no time), which
+  [`parttime()`](https://humanpred.github.io/parttime/reference/parttime.md)
+  and the casts from fields raise too, and `parttime_parse_failure` for
+  text no parser read, including a component out of its range such as
+  `"2020-13"` or `"T25:00"`. `on.na = "error"` raises them as errors of
+  the same class, and `parttime.as_error` can too. The parsers mark the
+  values they judged impossible in the attribute `impossible` of the
+  matrix they return.
+
+- [`parse_cdisc_datetime()`](https://humanpred.github.io/parttime/reference/parse_parttime.md),
+  and so `as.parttime(format = parse_cdisc_datetime)`, no longer warns
+  that “Missing-in-the-middle datetime handling is experimental” for a
+  value with an unknown field before a known one, such as `"2019---07"`
+  or `"2003-12-15T13:-:17"`. Such values are read, written, printed and
+  read back as any other.
+
+- [`format()`](https://rdrr.io/r/base/format.html) and
+  [`print()`](https://rdrr.io/r/base/print.html) of partial times that
+  are all missing no longer fail with `verbose = TRUE` (or the option
+  `parttime.print_verbose`).
+
+- The `tz` of
+  [`impute_time()`](https://humanpred.github.io/parttime/reference/impute_time.md)
+  and every `impute_*()` function takes a time zone name from
+  [`OlsonNames()`](https://rdrr.io/r/base/timezones.html), one for all
+  values or one for each, mixed with offsets and `NA`. Each value takes
+  the offset its zone has at the value’s imputed local date-time, so
+  daylight saving time and historical changes come out right:
+  `"America/New_York"` gives -04:00 in June 2001 and -05:00 in January,
+  and `"Pacific/Apia"` +13:00 in 2026. A local time a zone skips takes
+  the offset after the change, and one it shows twice an unknown offset.
+  An unknown name is an error of class `parttime_invalid_argument`, as
+  is now every refused `tz` and `parttime.assume_tz_offset`. The option
+  still refuses zone names: they work for the `tz` of imputation only
+  (thanks to [@M-Colley](https://github.com/M-Colley),
+  [\#92](https://github.com/humanpred/parttime/issues/92)).
+
+- [`impute_time_min()`](https://humanpred.github.io/parttime/reference/impute_time.md),
+  [`impute_time_max()`](https://humanpred.github.io/parttime/reference/impute_time.md),
+  [`impute_time_mid()`](https://humanpred.github.io/parttime/reference/impute_time.md)
+  and the `impute_date_*()` functions now give an error of class
+  `parttime_invalid_argument` for a field or any other argument in
+  `...`, which they used to ignore: `impute_time_min(x, month = 4)`
+  imputed January. Use
+  [`impute_time()`](https://humanpred.github.io/parttime/reference/impute_time.md)
+  to impute given fields.
+  [`impute_time()`](https://humanpred.github.io/parttime/reference/impute_time.md)
+  and
+  [`impute_date()`](https://humanpred.github.io/parttime/reference/impute_time.md)
+  give an error of the same class for an argument in `...` that is not a
+  field, named or not, and for a field given with a `time`, which they
+  used to ignore: `impute_time("2019", "2001-01-01", month = 4)` imputed
+  January.
+  [`impute_time()`](https://humanpred.github.io/parttime/reference/impute_time.md)
+  given neither a `time` nor a field gives an error of the same class in
+  place of R’s error for a missing argument.
 
 ## parttime 0.1.2
 

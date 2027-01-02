@@ -62,16 +62,25 @@ Details for more information on operator behaviors.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Only the six comparison operators are defined. <code>==</code> and <code>!=</code> compare the
+    <p>The six comparison operators and <code>-</code> are defined. <code>==</code> and <code>!=</code> compare the
 fields of the two values; for <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> and <code>&gt;=</code> the values are first
-converted to timespans. Every other operator, such as <code>-</code>, <code>+</code> with a number
-or a unary <code>-</code>, stops with an error that names the operator and the classes
-of its operands, and so does <code><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff()</a></code>, which subtracts. Adding a lubridate
-<code>Period</code> has a method of its own.</p>
+converted to timespans.  <code>x - y</code> gives the range of differences between the
+times the two can denote, a <a href="partial_difftime.html">partial_difftime</a>, and so does <code><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff()</a></code>.
+Every other operator, such as <code>+</code> with a number or a unary <code>-</code>, stops with
+an error of class <code>parttime_undefined_op</code> that names the operator and the
+classes of its operands, as <code>-</code> does with a number.  Adding a lubridate
+<code>Period</code>, or subtracting one, has a method of its own.</p>
 <p><code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> and <code>&gt;=</code> answer for every time the two values can denote: an
-unknown field can be anything in its range, and an unknown offset anything
-from -12:00 to +14:00. The answer is <code>TRUE</code> when the relation holds for every
-such pair of times, <code>FALSE</code> when it holds for none, and <code>NA</code> otherwise.</p>
+unknown field can be anything in its range, an unknown year any year at all,
+and an unknown offset anything from -12:00 to +14:00. The answer is <code>TRUE</code>
+when the relation holds for every such pair of times, <code>FALSE</code> when it holds
+for none, and <code>NA</code> otherwise.  The result also answers at each field, for
+<code><a href="definitely.html">definitely()</a></code> and <code><a href="possibly.html">possibly()</a></code> with <code>by</code>: there the two values are
+compared truncated to that field, so <code>"2019-05" &lt; "2019-06"</code> is <code>FALSE</code> by
+year and <code>TRUE</code> by month.  An open end of a timespan likewise reaches
+before or after any time, so March of an unknown year is neither before
+year -1 nor after 10001, and <code>timespan(NA, "2015")</code> is neither before nor
+after -0044.</p>
 <p><code>==</code> is <code>TRUE</code> only for two values that each denote one time, and the same
 one. It is <code>FALSE</code> when one value ends before the other begins, or when both
 are recorded at the same offset and a field known to both differs. In every

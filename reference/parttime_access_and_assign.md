@@ -7,58 +7,42 @@ same), the hour, the minute, the second, or the UTC offset (`tz()`).
 ## Usage
 
 ``` r
-year(x)
+year(x, ...)
 
-year(x) <- value
+month(x, ...)
 
-month(x)
-
-month(x) <- value
-
-mday(x)
+mday(x, ...)
 
 mday(x) <- value
 
-day(x)
+day(x, ...)
 
 day(x) <- value
 
-hour(x)
+hour(x, ...)
 
-hour(x) <- value
+minute(x, ...)
 
-minute(x)
+second(x, ...)
 
-minute(x) <- value
-
-second(x)
-
-second(x) <- value
-
-tz(x)
+tz(x, ...)
 
 tz(x) <- value
 
 # S3 method for class 'partial_time'
-year(x)
-
-# S3 method for class 'partial_time'
-year(x) <- value
+year(x, ...)
 
 # S4 method for class 'partial_time'
 year(x) <- value
 
 # S3 method for class 'partial_time'
-month(x)
-
-# S3 method for class 'partial_time'
-month(x) <- value
+month(x, ...)
 
 # S4 method for class 'partial_time'
 month(x) <- value
 
 # S3 method for class 'partial_time'
-mday(x)
+mday(x, ...)
 
 # S3 method for class 'partial_time'
 mday(x) <- value
@@ -70,34 +54,25 @@ day(x) <- value
 day(x) <- value
 
 # S3 method for class 'partial_time'
-hour(x)
-
-# S3 method for class 'partial_time'
-hour(x) <- value
+hour(x, ...)
 
 # S4 method for class 'partial_time'
 hour(x) <- value
 
 # S3 method for class 'partial_time'
-minute(x)
-
-# S3 method for class 'partial_time'
-minute(x) <- value
+minute(x, ...)
 
 # S4 method for class 'partial_time'
 minute(x) <- value
 
 # S3 method for class 'partial_time'
-second(x)
-
-# S3 method for class 'partial_time'
-second(x) <- value
+second(x, ...)
 
 # S4 method for class 'partial_time'
 second(x) <- value
 
 # S3 method for class 'partial_time'
-tz(x)
+tz(x, ...)
 
 # S3 method for class 'partial_time'
 tz(x) <- value
@@ -108,6 +83,14 @@ tz(x) <- value
 - x:
 
   A time-like object to access or assign to
+
+- ...:
+
+  For an object other than a `partial_time`, passed to the lubridate
+  function of the same name, such as the `label` argument of
+  [`lubridate::month()`](https://lubridate.tidyverse.org/reference/month.html).
+  A `partial_time` takes none: any is an error of class
+  `parttime_invalid_argument`.
 
 - value:
 
@@ -147,8 +130,8 @@ whole number; the second may have a fraction. A value that cannot be
 carried exactly is an error: one beyond `2^52` (about 4.5e15) in size,
 or one that leads to a count of days from 1970-01-01 beyond `2^52`.
 
-`tz()` gives the UTC offset in minutes, such as 330 for +05:30, and `NA`
-where no offset is known. This differs from
+`tz()` gives the UTC offset in whole minutes, such as 330 for +05:30,
+and `NA` where no offset is known. This differs from
 [`lubridate::tz()`](https://lubridate.tidyverse.org/reference/tz.html),
 which gives the name of a time zone; a `partial_time` records an offset
 and no zone. `tz(x) <- value` likewise takes minutes, which may have a
@@ -157,6 +140,12 @@ checked, as for the option `parttime.assume_tz_offset` (see
 [parttime_options](https://humanpred.github.io/parttime/reference/parttime_options.md)).
 The assignment replaces the offset and leaves the date and the time of
 day as they are, so the value then denotes another instant.
+
+Any other object, such as a `Date` or a `POSIXct`, is passed to the
+lubridate function of the same name, so `year(Sys.Date())` and
+`tz(x) <- "UTC"` work as in lubridate whichever of the two packages was
+attached last. A timespan has no accessors, to read or to replace a
+field: they stop with an error of class `parttime_timespan_unsupported`.
 
 ## Note
 

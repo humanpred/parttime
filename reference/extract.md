@@ -21,8 +21,8 @@ extract(x, ..., drop = TRUE, envir = parent.frame())
 
 - drop:
 
-  whether to drop dimensions, a logical or numeric vector of dimensions
-  to drop
+  whether to drop dimensions, `TRUE` or `FALSE`, or the numbers of the
+  dimensions to drop
 
 - envir:
 

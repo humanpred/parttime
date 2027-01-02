@@ -57,17 +57,57 @@
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>the binary operator result of <code>partial_timespan</code> <code>e1</code> with <code>e2</code>. See
-Details for more information on operator behaviors.</p>
+    <p>the binary operator result of <code>timespan</code> <code>e1</code> with <code>e2</code>, a
+logical vector that <code><a href="definitely.html">definitely()</a></code> and <code><a href="possibly.html">possibly()</a></code> also read at each
+field.  See Details for more information on operator behaviors.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Only <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> and <code>&gt;=</code> are defined, and only for two timespans, which
-are recycled to a common length. Every other operator, <code>==</code> and <code>!=</code>
-included, and every other type on the other side stops with an error that
+    <p><code>-</code> between two timespans, or a timespan and a <code>partial_time</code>, gives the
+range of differences between the times they hold, a
+<a href="partial_difftime.html">partial_difftime</a>.</p>
+<p>The six comparison operators are defined, and only between two timespans:
+<code>==</code> and <code>!=</code>, like <code>&lt;</code>, refuse a <code>partial_time</code>, text, a <code>Date</code>, a
+date-time, a bare <code>NA</code> or a number on either side.  The two timespans are
+recycled to a common length by the rules of
+<code><a href="https://vctrs.r-lib.org/reference/vec_recycle.html" class="external-link">vctrs::vec_recycle_common()</a></code>. Every other operator, and every other type on
+the other side, stops with an error of class <code>parttime_undefined_op</code> that
 names the operator and the classes of its operands.</p>
+<p><code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> and <code>&gt;=</code> say whether one timespan lies before the other, as
+described for <code><a href="Ops.partial_time.html">Ops.partial_time()</a></code>.</p>
+<p><code>==</code> says whether two timespans are the same interval: the same start and
+the same end, each included or excluded alike.  <code>timespan("2019", "2020")</code>
+is <code>==</code> to <code>as.timespan("2019")</code> and to <code>timespan("2019-01-01T00:00:00", "2020-01-01T00:00:00")</code>, and not to <code>timespan("2019", "2020", c(TRUE, TRUE))</code>, which runs to the end of 2020.  A bound with an unknown UTC offset
+can be anywhere from -12:00 to +14:00, so <code>==</code> is <code>NA</code> where the offset
+decides it.  An open end is the same as another open end on the same side
+and as no bound that is not open.  A bound whose year is unknown can be in
+any year: <code>==</code> is <code>NA</code> against a bound that is not open, and <code>FALSE</code> only
+where a field that both bounds know, at the same known offset, differs.  A
+missing timespan gives <code>NA</code>.  <code>!=</code> is the negation of <code>==</code>.</p>
+<p>At a field resolution, for <code><a href="definitely.html">definitely()</a></code> and <code><a href="possibly.html">possibly()</a></code> with <code>by</code>, <code>==</code>
+compares each start, and the last time of each timespan, truncated to that
+field, as <code>&lt;</code> does: <code>timespan("2019-01-01T05:00:00", "2020")</code> is <code>==</code> to
+<code>as.timespan("2019")</code> by day but not by hour.</p>
+<p><code>==</code> compares the intervals the timespans denote; <code><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">duplicated()</a></code>,
+<code><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique()</a></code>, <code><a href="https://rdrr.io/r/base/match.html" class="external-link">match()</a></code> and <code>%in%</code> compare the records (see
+<a href="timespan_identity.html">timespan_identity</a>).</p>
+<p>Timespans have no order, so <code><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort()</a></code>, <code><a href="https://rdrr.io/r/base/order.html" class="external-link">order()</a></code>, <code><a href="https://rdrr.io/r/base/rank.html" class="external-link">rank()</a></code>, <code><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min()</a></code>,
+<code><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max()</a></code>, <code><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin()</a></code> and <code><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax()</a></code> are errors (see <a href="timespan_order.html">timespan_order</a>).</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="as.timespan.html">as.timespan</a></span><span class="op">(</span><span class="st">"2019"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">x</span> <span class="op">==</span> <span class="fu"><a href="timespan.html">timespan</a></span><span class="op">(</span><span class="st">"2019-01-01T00:00:00"</span>, <span class="st">"2020-01-01T00:00:00"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
+<span class="r-in"><span><span class="va">x</span> <span class="op">==</span> <span class="fu"><a href="timespan.html">timespan</a></span><span class="op">(</span><span class="st">"2019"</span>, <span class="st">"2020"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE</span>
+<span class="r-in"><span><span class="fu"><a href="definitely.html">definitely</a></span><span class="op">(</span><span class="fu"><a href="timespan.html">timespan</a></span><span class="op">(</span><span class="st">"2019-01-01T05:00:00"</span>, <span class="st">"2020"</span><span class="op">)</span> <span class="op">==</span> <span class="va">x</span>, by <span class="op">=</span> <span class="st">"day"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

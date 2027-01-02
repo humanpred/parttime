@@ -3,9 +3,11 @@
 The array is the internal representation that
 [`timespan()`](https://humanpred.github.io/parttime/reference/timespan.md)
 describes: one row for each timespan, the columns of a `partial_time`
-followed by `inclusive`, and the two slices `lb` and `ub`. Any other
-number is refused, unless every value is missing, which gives missing
-timespans.
+followed by `inclusive`, and the two slices `lb` and `ub`. No end of it
+is open (see
+[`timespan()`](https://humanpred.github.io/parttime/reference/timespan.md)).
+Any other number is refused, unless every value is missing, which gives
+missing timespans.
 
 ## Usage
 

@@ -32,8 +32,7 @@ as.POSIXct(x, ..., warn = TRUE)
 
 - ...:
 
-  Further arguments passed to
-  [`strptime()`](https://rdrr.io/r/base/strptime.html).
+  Ignored.
 
 - warn:
 
@@ -74,18 +73,28 @@ exactly:
 A conversion that meets one of these gives one warning.
 [`as.Date()`](https://rdrr.io/r/base/as.Date.html) reads the time of day
 only to place the instant, so it warns for a missing year, month, day or
-offset and not for a missing time. To choose the missing values, fill
-them in with
+offset and not for a missing time. A value with a date and no time of
+day names a date, not an instant:
+[`as.Date()`](https://rdrr.io/r/base/as.Date.html) gives the date
+written, whatever its offset and whether or not it has one, with no
+warning. To choose the missing values, fill them in with
 [`impute_time()`](https://humanpred.github.io/parttime/reference/impute_time.md)
 before converting. A value that is wholly missing converts to `NA`
 without a warning.
 
 The UTC offset is taken out, so two values that name the same instant
-with different offsets convert to the same result.
-[`as.Date()`](https://rdrr.io/r/base/as.Date.html) gives the date of the
-instant on the clock of `tz`, which is not always the date that was
-written: `"2019-03-04T23:30-05:00"` is 04:30 UTC on 5 March, and
-converts to `2019-03-05`.
+with different offsets convert to the same result. For a value with a
+time of day, [`as.Date()`](https://rdrr.io/r/base/as.Date.html) gives
+the date of the instant on the clock of `tz`, which is not always the
+date that was written: `"2019-03-04T23:30-05:00"` is 04:30 UTC on 5
+March, and converts to `2019-03-05`.
+
+The second is converted with its whole fraction, as far as a double
+holds it (about a microsecond for a date in this century), and is not
+rounded: `"2024-03-10T23:59:59.9996Z"` converts to a time in the last
+millisecond of 10 March and to the date `2024-03-10`.
+[format()](https://humanpred.github.io/parttime/reference/format.partial_time.md)
+shows it truncated to the millisecond, as `23:59:59.999`.
 
 ## Examples
 

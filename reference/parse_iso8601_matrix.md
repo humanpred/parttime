@@ -5,7 +5,7 @@ Parse an iso8601 datetime to a parttime-like matrix
 ## Usage
 
 ``` r
-parse_iso8601_matrix(dates)
+parse_iso8601_matrix(dates, expanded_years = FALSE)
 ```
 
 ## Note

@@ -16,7 +16,8 @@ vec_cast(
   ...,
   missing_year = FALSE,
   missing_month = FALSE,
-  missing_day = FALSE
+  missing_day = FALSE,
+  on.na = "warning"
 )
 ```
 
@@ -42,6 +43,13 @@ vec_cast(
   whose component was never collected. A `Date` carries no time of day
   and names no instant, so the time components and the UTC offset are
   missing already and take no argument.
+
+- on.na:
+
+  a `function` used to signal a condition for new `NA` values introduced
+  by coercion, a `character` value among `"error"`, `"warning"` or
+  `"suppress"` (for silencing messages) or `NULL` equivalent to
+  `"suppress"`.
 
 ## Value
 

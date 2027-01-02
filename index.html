@@ -94,17 +94,17 @@
 <span></span>
 <span><span class="fu"><a href="reference/parttime_access_and_assign.html">month</a></span><span class="op">(</span><span class="va">pttms</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">3</span></span>
 <span><span class="va">pttms</span></span>
-<span><span class="co">## &lt;partial_time&lt;YMDhms+tz&gt;[2]&gt; </span></span>
+<span><span class="co">## &lt;partial_time&lt;YMDhmsZ&gt;[2]&gt; </span></span>
 <span><span class="co">## [1] "2026"    "2026-03"</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/parttime_access_and_assign.html">month</a></span><span class="op">(</span><span class="va">pttms</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">3</span></span>
 <span><span class="va">pttms</span></span>
-<span><span class="co">## &lt;partial_time&lt;YMDhms+tz&gt;[2]&gt; </span></span>
+<span><span class="co">## &lt;partial_time&lt;YMDhmsZ&gt;[2]&gt; </span></span>
 <span><span class="co">## [1] "2026-03" "2026-03"</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/parttime_access_and_assign.html">month</a></span><span class="op">(</span><span class="va">pttms</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
 <span><span class="va">pttms</span></span>
-<span><span class="co">## &lt;partial_time&lt;YMDhms+tz&gt;[2]&gt; </span></span>
+<span><span class="co">## &lt;partial_time&lt;YMDhmsZ&gt;[2]&gt; </span></span>
 <span><span class="co">## [1] "2026" "2026"</span></span></code></pre></div>
 <p>Because <code>partial_time</code> objects may have uncertainty, comparison between times conveys this uncertainty. As a brief example, if we compare our dates from above we see that it is unclear whether one is greater-than the other.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
@@ -125,12 +125,25 @@
 <p>As well, a few helper functions are provided to perform imputation. All imputation functions are wrappers around <code>impute_time</code> with varying defaults for default timestamp and resolution to which imputation is performed.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/impute_time.html">impute_date_max</a></span><span class="op">(</span><span class="va">pttms</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>  <span class="co"># resolve date fields with maximum value</span></span>
-<span><span class="co">## &lt;partial_time&lt;YMDhms+tz&gt;[1]&gt; </span></span>
+<span><span class="co">## &lt;partial_time&lt;YMDhmsZ&gt;[1]&gt; </span></span>
 <span><span class="co">## [1] "2026-02-28"</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/impute_time.html">impute_time</a></span><span class="op">(</span><span class="va">pttms</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="st">"1999-06-05T04:03:02"</span><span class="op">)</span>  <span class="co"># arbitrary imputation</span></span>
-<span><span class="co">## &lt;partial_time&lt;YMDhms+tz&gt;[1]&gt; </span></span>
+<span><span class="co">## &lt;partial_time&lt;YMDhmsZ&gt;[1]&gt; </span></span>
 <span><span class="co">## [1] "2026-06-05 04:03:02"</span></span></code></pre></div>
+<p>An imputation can be bounded, so that an event recorded as <code>"2020-11"</code> is imputed to no earlier than a first dose on 11 November, and can be limited to the finer fields, leaving <code>NA</code> where a coarser one is unknown. <code><a href="reference/coarsest_unknown.html">coarsest_unknown()</a></code> says which field each value is imputed from, from which the CDISC imputation flags follow.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">events</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/as.parttime.html">as.parttime</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2020-11"</span>, <span class="st">"2020-11-20"</span>, <span class="st">"2020"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/impute_time.html">impute_date_min</a></span><span class="op">(</span><span class="va">events</span>, not_before <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2020-11-11"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">## &lt;partial_time&lt;YMDhmsZ&gt;[3]&gt; </span></span>
+<span><span class="co">## [1] "2020-11-11" "2020-11-20" "2020-11-11"</span></span>
+<span></span>
+<span><span class="fu"><a href="reference/impute_time.html">impute_date_min</a></span><span class="op">(</span><span class="va">events</span>, up_to <span class="op">=</span> <span class="st">"day"</span><span class="op">)</span>  <span class="co"># impute the day only</span></span>
+<span><span class="co">## &lt;partial_time&lt;YMDhmsZ&gt;[3]&gt; </span></span>
+<span><span class="co">## [1] "2020-11-01" "2020-11-20" NA</span></span>
+<span></span>
+<span><span class="fu"><a href="reference/coarsest_unknown.html">coarsest_unknown</a></span><span class="op">(</span><span class="va">events</span><span class="op">)</span></span>
+<span><span class="co">## [1] "day"   "hour"  "month"</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="the-partial_time-class">The <code>partial_time</code> class<a class="anchor" aria-label="anchor" href="#the-partial_time-class"></a>
@@ -150,7 +163,7 @@
 <h2 id="parsing-incomplete-timestamps">Parsing Incomplete Timestamps<a class="anchor" aria-label="anchor" href="#parsing-incomplete-timestamps"></a>
 </h2>
 <p>Parse ISO8601 timestampes using the <code>parsedate</code> package’s parser, but retains information about missingness in the timestamp format.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">iso8601_dates</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="cn">NA</span>,</span>
 <span>  <span class="st">"2001"</span>,</span>
@@ -170,32 +183,42 @@
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/as.parttime.html">as.parttime</a></span><span class="op">(</span><span class="va">iso8601_dates</span><span class="op">)</span></span>
-<span><span class="co">## Warning in warn_repr_data_loss(x, includes = "week", excludes = "weekday"): Date strings including week and excluding weekday can not be fully</span></span>
-<span><span class="co">## represented. To avoid loss of datetime resolution, such partial dates</span></span>
-<span><span class="co">## are best represented as timespans. See `?timespan`.</span></span>
+<span><span class="co">## Warning: A partial time cannot hold an ISO 8601 week, so a week date with no</span></span>
+<span><span class="co">## weekday keeps only what all seven days of the week share. 1 kept the</span></span>
+<span><span class="co">## year, and the month where the week is inside one ('2005-W13'). To avoid</span></span>
+<span><span class="co">## loss of datetime resolution, such partial dates are best represented as</span></span>
+<span><span class="co">## timespans. See `?timespan`.</span></span>
 <span><span class="co">## &lt;partial_time&lt;YMDhms+tz&gt;[15]&gt; </span></span>
 <span><span class="co">##  [1] NA                              "2001"                         </span></span>
 <span><span class="co">##  [3] "2002-01-01"                    "2004-09-01"                   </span></span>
-<span><span class="co">##  [5] "2005"                          "2006-01-12"                   </span></span>
+<span><span class="co">##  [5] "2005"                          "2006-01-13"                   </span></span>
 <span><span class="co">##  [7] "2007-10-01 08"                 "2008-09-20 08:35"             </span></span>
 <span><span class="co">##  [9] "2009-08-12 08:35:02.880"       "2010-07-22 08:35:32"          </span></span>
 <span><span class="co">## [11] "2011-06-13 08:35:32.123"       "2012-05-23 08:35:32.123"      </span></span>
 <span><span class="co">## [13] "2013-04-14 08:35:32.123+05:00" "2014-03-24 08:35:32.123+05:30"</span></span>
 <span><span class="co">## [15] "2015-01-01 08:35:32.123+05:30"</span></span></code></pre></div>
+<p>The default parser reads ISO 8601 strictly. Text in another form, such as a month or a day written with one digit, is read with a regular expression whose named groups give the fields; a field the pattern does not name is unknown.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/as.parttime.html">as.parttime</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2024-7-3"</span>, <span class="st">"2022-5"</span><span class="op">)</span>,</span>
+<span>  format <span class="op">=</span> <span class="st">"^(?&lt;year&gt;\\d{4})(-(?&lt;month&gt;\\d{1,2})(-(?&lt;day&gt;\\d{1,2}))?)?$"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">## &lt;partial_time&lt;YMDhmsZ&gt;[2]&gt; </span></span>
+<span><span class="co">## [1] "2024-07-03" "2022-05"</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="imputing-timestamps">Imputing Timestamps<a class="anchor" aria-label="anchor" href="#imputing-timestamps"></a>
 </h2>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/impute_time.html">impute_time</a></span><span class="op">(</span><span class="st">"2019"</span>, <span class="st">"2000-01-02T03:04:05.006+07:30"</span><span class="op">)</span></span>
-<span><span class="co">## &lt;partial_time&lt;YMDhms+tz&gt;[1]&gt; </span></span>
+<span><span class="co">## &lt;partial_time&lt;YMDhmsZ&gt;[1]&gt; </span></span>
 <span><span class="co">## [1] "2019-01-02 03:04:05.006"</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="partial-datetime-comparisons">Partial Datetime Comparisons<a class="anchor" aria-label="anchor" href="#partial-datetime-comparisons"></a>
 </h2>
 <p>Partial timestamps include uncertainty, which means that there is often uncertainty when comparing between timestamps. To help resolve this uncertainty there are two helper functions, <code>possibly</code> and <code>definitely</code> resolving this uncertainty for when the windows of uncertainty overlap, or equal (to a given resolution).</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>parttime.assume_tz_offset <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>  <span class="co"># assume GMT</span></span>
 <span><span class="fu"><a href="reference/parttime.html">parttime</a></span><span class="op">(</span><span class="fl">2019</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="reference/parttime.html">parttime</a></span><span class="op">(</span><span class="fl">2020</span><span class="op">)</span></span>
 <span><span class="co">## [1] TRUE</span></span>
@@ -210,7 +233,7 @@
 <span><span class="fu"><a href="reference/definitely.html">definitely</a></span><span class="op">(</span><span class="fu"><a href="reference/parttime.html">parttime</a></span><span class="op">(</span><span class="fl">2019</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="reference/parttime.html">parttime</a></span><span class="op">(</span><span class="fl">2020</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">## [1] FALSE</span></span></code></pre></div>
 <p>Given uncertainty in timestamps, we can’t be sure these are equal. In this situation, <code>==</code> will return <code>NA</code>.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/parttime.html">parttime</a></span><span class="op">(</span><span class="fl">2019</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="reference/parttime.html">parttime</a></span><span class="op">(</span><span class="fl">2019</span><span class="op">)</span></span>
 <span><span class="co">## [1] NA</span></span>
 <span></span>
@@ -222,7 +245,7 @@
 <span><span class="fu"><a href="reference/definitely.html">definitely</a></span><span class="op">(</span><span class="fu"><a href="reference/parttime.html">parttime</a></span><span class="op">(</span><span class="fl">2019</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="reference/parttime.html">parttime</a></span><span class="op">(</span><span class="fl">2019</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"year"</span><span class="op">)</span></span>
 <span><span class="co">## [1] FALSE</span></span></code></pre></div>
 <p>A comparison with a missing value is not uncertain but missing: it is <code>NA</code>, and <code>possibly</code> and <code>definitely</code> both leave it <code>NA</code>.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/possibly.html">possibly</a></span><span class="op">(</span><span class="fu"><a href="reference/parttime.html">parttime</a></span><span class="op">(</span><span class="cn">NA</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="reference/parttime.html">parttime</a></span><span class="op">(</span><span class="fl">2019</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">## [1] NA</span></span>
 <span></span>
@@ -233,7 +256,7 @@
 <h2 id="timespans">Timespans<a class="anchor" aria-label="anchor" href="#timespans"></a>
 </h2>
 <p>Cast a partial time’s missingness to a range of possible values</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/as.timespan.html">as.timespan</a></span><span class="op">(</span><span class="fu"><a href="reference/parttime.html">parttime</a></span><span class="op">(</span><span class="fl">2019</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">## &lt;timespan[1]&gt;</span></span>
 <span><span class="co">## [1] [2019 — 2020)</span></span></code></pre></div>
@@ -243,7 +266,7 @@
 <a class="anchor" aria-label="anchor" href="#tidyverse-compatible-vctrs"></a>
 </h2>
 <p><code>tibble</code>-style formatting makes it easy to see which components of each <code>partial_time</code> are missing.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## Attaching package: 'dplyr'</span></span>
@@ -261,28 +284,30 @@
 <span>  <span class="op">)</span></span>
 <span><span class="co">## Warning: There was 1 warning in `mutate()`.</span></span>
 <span><span class="co">## ℹ In argument: `parttimes = as.parttime(dates)`.</span></span>
-<span><span class="co">## Caused by warning in `warn_repr_data_loss()`:</span></span>
-<span><span class="co">## ! Date strings including week and excluding weekday can not be fully</span></span>
-<span><span class="co">## represented. To avoid loss of datetime resolution, such partial dates</span></span>
-<span><span class="co">## are best represented as timespans. See `?timespan`.</span></span>
+<span><span class="co">## Caused by warning:</span></span>
+<span><span class="co">## ! A partial time cannot hold an ISO 8601 week, so a week date with no</span></span>
+<span><span class="co">## weekday keeps only what all seven days of the week share. 1 kept the</span></span>
+<span><span class="co">## year, and the month where the week is inside one ('2005-W13'). To avoid</span></span>
+<span><span class="co">## loss of datetime resolution, such partial dates are best represented as</span></span>
+<span><span class="co">## timespans. See `?timespan`.</span></span>
 <span><span class="co">## # A tibble: 15 × 3</span></span>
-<span><span class="co">##    dates            parttimes                     imputed_times                 </span></span>
-<span><span class="co">##    &lt;chr&gt;            &lt;pttm&gt;                        &lt;pttm&gt;                        </span></span>
-<span><span class="co">##  1 &lt;NA&gt;             NA                            NA                            </span></span>
-<span><span class="co">##  2 2001             2001                          2001-01-01 00:00:00+-12:00    </span></span>
-<span><span class="co">##  3 2002-01-01       2002-01-01                    2002-01-01 00:00:00+-12:00    </span></span>
-<span><span class="co">##  4 2004-245         2004-09-01                    2004-09-01 00:00:00+-12:00    </span></span>
-<span><span class="co">##  5 2005-W13         2005                          2005-01-01 00:00:00+-12:00    </span></span>
-<span><span class="co">##  6 2006-W02-5       2006-01-12                    2006-01-12 00:00:00+-12:00    </span></span>
-<span><span class="co">##  7 2007-10-01T08    2007-10-01 08                 2007-10-01 08:00:00+-12:00    </span></span>
-<span><span class="co">##  8 2008-09-20T08:35 2008-09-20 08:35              2008-09-20 08:35:00+-12:00    </span></span>
-<span><span class="co">##  9 2009-08-12T08:3… 2009-08-12 08:35:02.880       2009-08-12 08:35:02.880+-12:00</span></span>
-<span><span class="co">## 10 2010-07-22T08:3… 2010-07-22 08:35:32           2010-07-22 08:35:32+-12:00    </span></span>
-<span><span class="co">## 11 2011-06-13T08:3… 2011-06-13 08:35:32.123       2011-06-13 08:35:32.123+-12:00</span></span>
-<span><span class="co">## 12 2012-05-23T08:3… 2012-05-23 08:35:32.123-00:00 2012-05-23 08:35:32.123-00:00 </span></span>
-<span><span class="co">## 13 2013-04-14T08:3… 2013-04-14 08:35:32.123+05:00 2013-04-14 08:35:32.123+05:00 </span></span>
-<span><span class="co">## 14 2014-03-24T08:3… 2014-03-24 08:35:32.123+05:30 2014-03-24 08:35:32.123+05:30 </span></span>
-<span><span class="co">## 15 20150101T083532… 2015-01-01 08:35:32.123+05:30 2015-01-01 08:35:32.123+05:30</span></span></code></pre></div>
+<span><span class="co">##    dates             parttimes                     imputed_times                </span></span>
+<span><span class="co">##    &lt;chr&gt;             &lt;pttm&gt;                        &lt;pttm&gt;                       </span></span>
+<span><span class="co">##  1 &lt;NA&gt;              NA                            NA                           </span></span>
+<span><span class="co">##  2 2001              2001                          2001-01-01 00:00:00+14:00    </span></span>
+<span><span class="co">##  3 2002-01-01        2002-01-01                    2002-01-01 00:00:00+14:00    </span></span>
+<span><span class="co">##  4 2004-245          2004-09-01                    2004-09-01 00:00:00+14:00    </span></span>
+<span><span class="co">##  5 2005-W13          2005                          2005-01-01 00:00:00+14:00    </span></span>
+<span><span class="co">##  6 2006-W02-5        2006-01-13                    2006-01-13 00:00:00+14:00    </span></span>
+<span><span class="co">##  7 2007-10-01T08     2007-10-01 08                 2007-10-01 08:00:00+14:00    </span></span>
+<span><span class="co">##  8 2008-09-20T08:35  2008-09-20 08:35              2008-09-20 08:35:00+14:00    </span></span>
+<span><span class="co">##  9 2009-08-12T08:35… 2009-08-12 08:35:02.880       2009-08-12 08:35:02.880+14:00</span></span>
+<span><span class="co">## 10 2010-07-22T08:35… 2010-07-22 08:35:32           2010-07-22 08:35:32+14:00    </span></span>
+<span><span class="co">## 11 2011-06-13T08:35… 2011-06-13 08:35:32.123       2011-06-13 08:35:32.123+14:00</span></span>
+<span><span class="co">## 12 2012-05-23T08:35… 2012-05-23 08:35:32.123+00:00 2012-05-23 08:35:32.123+00:00</span></span>
+<span><span class="co">## 13 2013-04-14T08:35… 2013-04-14 08:35:32.123+05:00 2013-04-14 08:35:32.123+05:00</span></span>
+<span><span class="co">## 14 2014-03-24T08:35… 2014-03-24 08:35:32.123+05:30 2014-03-24 08:35:32.123+05:30</span></span>
+<span><span class="co">## 15 20150101T083532.… 2015-01-01 08:35:32.123+05:30 2015-01-01 08:35:32.123+05:30</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level1">
@@ -291,7 +316,7 @@
 <div class="section level2">
 <h2 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a>
 </h2>
-<p>The <code>partial_time</code> class is pretty complete. The <code>timespan</code> and <code>partial_difftime</code> classes are still under construction!</p>
+<p>The <code>partial_time</code> class is pretty complete. The <code>partial_difftime</code> class, the difference of two partial times, can be made, read and compared; arithmetic on it is still to come. The <code>timespan</code> class is still under construction!</p>
 </div>
 <div class="section level2">
 <h2 id="in-development-construction">In-development <span class="emoji" data-emoji="construction">🚧</span>
@@ -394,21 +419,37 @@
 <td>misc <code>pillar</code> functions</td>
 </tr>
 <tr>
-<td><span class="emoji" data-emoji="black_square_button">🔲</span></td>
+<td><span class="emoji" data-emoji="ballot_box_with_check">☑️</span></td>
 <td><code>partial_difftime</code></td>
-<td><code>difftime</code></td>
+<td><code>`-`(partial_time, partial_time)</code></td>
 <td>create <code>partial_difftime</code>
 </td>
 </tr>
 <tr>
-<td><span class="emoji" data-emoji="black_square_button">🔲</span></td>
+<td><span class="emoji" data-emoji="ballot_box_with_check">☑️</span></td>
 <td><code>partial_difftime</code></td>
 <td><code>as.difftime</code></td>
-<td>cast to <code>partial_difftime</code>
+<td>cast an exact <code>partial_difftime</code> to <code>difftime</code>
 </td>
 </tr>
 <tr>
-<td><span class="emoji" data-emoji="black_square_button">🔲</span></td>
+<td><span class="emoji" data-emoji="ballot_box_with_check">☑️</span></td>
+<td><code>partial_difftime</code></td>
+<td>
+<code>lower</code>,<code>upper</code>
+</td>
+<td>ends of the range</td>
+</tr>
+<tr>
+<td><span class="emoji" data-emoji="ballot_box_with_check">☑️</span></td>
+<td><code>partial_difftime</code></td>
+<td>
+<code>units</code>,<code>as.numeric</code>
+</td>
+<td>units</td>
+</tr>
+<tr>
+<td><span class="emoji" data-emoji="ballot_box_with_check">☑️</span></td>
 <td><code>partial_difftime</code></td>
 <td>
 <code>&gt;</code>,<code>&lt;</code>,<code>&lt;=</code>,<code>&gt;=</code>
@@ -416,7 +457,7 @@
 <td>comparison operators</td>
 </tr>
 <tr>
-<td><span class="emoji" data-emoji="black_square_button">🔲</span></td>
+<td><span class="emoji" data-emoji="ballot_box_with_check">☑️</span></td>
 <td><code>partial_difftime</code></td>
 <td>
 <code>possibly</code>,<code>definitely</code>
@@ -424,7 +465,7 @@
 <td>uncertainty resolvers</td>
 </tr>
 <tr>
-<td><span class="emoji" data-emoji="black_square_button">🔲</span></td>
+<td><span class="emoji" data-emoji="ballot_box_with_check">☑️</span></td>
 <td><code>partial_difftime</code></td>
 <td>
 <code>==</code>,<code>!=</code>
@@ -432,33 +473,33 @@
 <td>equivalence operators</td>
 </tr>
 <tr>
-<td><span class="emoji" data-emoji="black_square_button">🔲</span></td>
+<td><span class="emoji" data-emoji="no_entry_sign">🚫</span></td>
 <td><code>partial_difftime</code></td>
 <td>
 <code>min</code>,<code>max</code>,<code>pmin</code>,<code>pmax</code>
 </td>
-<td>partial difftime extremes</td>
+<td>an error: a partial difftime has no order</td>
 </tr>
 <tr>
-<td><span class="emoji" data-emoji="black_square_button">🔲</span></td>
+<td><span class="emoji" data-emoji="ballot_box_with_check">☑️</span></td>
 <td><code>partial_difftime</code></td>
 <td><code>print</code></td>
 <td>printing</td>
 </tr>
 <tr>
-<td><span class="emoji" data-emoji="black_square_button">🔲</span></td>
+<td><span class="emoji" data-emoji="ballot_box_with_check">☑️</span></td>
 <td><code>partial_difftime</code></td>
 <td><code>format</code></td>
 <td>format as character</td>
 </tr>
 <tr>
-<td><span class="emoji" data-emoji="black_square_button">🔲</span></td>
+<td><span class="emoji" data-emoji="ballot_box_with_check">☑️</span></td>
 <td><code>partial_difftime</code></td>
 <td><code>&lt;vctrs&gt;</code></td>
 <td>misc <code>vctrs</code> functions</td>
 </tr>
 <tr>
-<td><span class="emoji" data-emoji="black_square_button">🔲</span></td>
+<td><span class="emoji" data-emoji="ballot_box_with_check">☑️</span></td>
 <td><code>partial_difftime</code></td>
 <td><code>&lt;pillar&gt;</code></td>
 <td>misc <code>pillar</code> functions</td>
@@ -467,24 +508,18 @@
 <td><span class="emoji" data-emoji="black_square_button">🔲</span></td>
 <td></td>
 <td><code>`-`(partial_time, partial_difftime)</code></td>
-<td>subraction</td>
-</tr>
-<tr>
-<td><span class="emoji" data-emoji="black_square_button">🔲</span></td>
-<td></td>
-<td><code>`-`(partial_time, partial_time)</code></td>
-<td>subraction</td>
+<td>subtraction</td>
 </tr>
 <tr>
 <td><span class="emoji" data-emoji="black_square_button">🔲</span></td>
 <td></td>
 <td><code>`-`(partial_difftime, partial_difftime)</code></td>
-<td>subraction</td>
+<td>subtraction</td>
 </tr>
 <tr>
 <td><span class="emoji" data-emoji="black_square_button">🔲</span></td>
 <td></td>
-<td><code>`-`(partial_difftime, partial_difftime)</code></td>
+<td><code>`+`(partial_difftime, partial_difftime)</code></td>
 <td>addition</td>
 </tr>
 </tbody>

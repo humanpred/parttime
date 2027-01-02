@@ -1,7 +1,7 @@
 # Common type of a partial_time and a date or date-time
 
-Combining a `partial_time` with a `Date` or a `POSIXct` gives a
-`partial_time`, whichever comes first. That is what
+Combining a `partial_time` with a `Date`, a `POSIXct` or a `POSIXlt`
+gives a `partial_time`, whichever comes first. That is what
 [`vctrs::vec_c()`](https://vctrs.r-lib.org/reference/vec_c.html),
 [`dplyr::bind_rows()`](https://dplyr.tidyverse.org/reference/bind_rows.html),
 [`dplyr::if_else()`](https://dplyr.tidyverse.org/reference/if_else.html),
@@ -23,6 +23,12 @@ vec_ptype2(x, y, ...)
 
 # S3 method for class 'POSIXct.partial_time'
 vec_ptype2(x, y, ...)
+
+# S3 method for class 'partial_time.POSIXlt'
+vec_ptype2(x, y, ...)
+
+# S3 method for class 'POSIXlt.partial_time'
+vec_ptype2(x, y, ...)
 ```
 
 ## Arguments
@@ -43,8 +49,8 @@ An empty `partial_time`, the type of the combination.
 
 The other values are converted as
 [`as.parttime()`](https://humanpred.github.io/parttime/reference/as.parttime.md)
-converts them: a `Date` has no time of day, and a `POSIXct` keeps the
-offset it has at that instant.
+converts them: a `Date` has no time of day, and a `POSIXct` or `POSIXlt`
+keeps the offset it has at that instant.
 
 Text has no common type with a `partial_time`, so those functions refuse
 the combination, as they refuse a `Date` with text. Text that does not

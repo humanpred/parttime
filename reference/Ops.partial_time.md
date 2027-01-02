@@ -26,19 +26,31 @@ for more information on operator behaviors.
 
 ## Details
 
-Only the six comparison operators are defined. `==` and `!=` compare the
-fields of the two values; for `<`, `<=`, `>` and `>=` the values are
-first converted to timespans. Every other operator, such as `-`, `+`
-with a number or a unary `-`, stops with an error that names the
-operator and the classes of its operands, and so does
-[`diff()`](https://rdrr.io/r/base/diff.html), which subtracts. Adding a
-lubridate `Period` has a method of its own.
+The six comparison operators and `-` are defined. `==` and `!=` compare
+the fields of the two values; for `<`, `<=`, `>` and `>=` the values are
+first converted to timespans. `x - y` gives the range of differences
+between the times the two can denote, a
+[partial_difftime](https://humanpred.github.io/parttime/reference/partial_difftime.md),
+and so does [`diff()`](https://rdrr.io/r/base/diff.html). Every other
+operator, such as `+` with a number or a unary `-`, stops with an error
+of class `parttime_undefined_op` that names the operator and the classes
+of its operands, as `-` does with a number. Adding a lubridate `Period`,
+or subtracting one, has a method of its own.
 
 `<`, `<=`, `>` and `>=` answer for every time the two values can denote:
-an unknown field can be anything in its range, and an unknown offset
-anything from -12:00 to +14:00. The answer is `TRUE` when the relation
-holds for every such pair of times, `FALSE` when it holds for none, and
-`NA` otherwise.
+an unknown field can be anything in its range, an unknown year any year
+at all, and an unknown offset anything from -12:00 to +14:00. The answer
+is `TRUE` when the relation holds for every such pair of times, `FALSE`
+when it holds for none, and `NA` otherwise. The result also answers at
+each field, for
+[`definitely()`](https://humanpred.github.io/parttime/reference/definitely.md)
+and
+[`possibly()`](https://humanpred.github.io/parttime/reference/possibly.md)
+with `by`: there the two values are compared truncated to that field, so
+`"2019-05" < "2019-06"` is `FALSE` by year and `TRUE` by month. An open
+end of a timespan likewise reaches before or after any time, so March of
+an unknown year is neither before year -1 nor after 10001, and
+`timespan(NA, "2015")` is neither before nor after -0044.
 
 `==` is `TRUE` only for two values that each denote one time, and the
 same one. It is `FALSE` when one value ends before the other begins, or

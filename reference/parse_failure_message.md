@@ -5,7 +5,12 @@ Format a message communicating parse failure information
 ## Usage
 
 ``` r
-parse_failure_message(input, output)
+parse_failure_message(
+  input,
+  output,
+  mask_fail = is.na(output) & !is.na(input),
+  header = "Values could not be parsed "
+)
 ```
 
 ## Arguments

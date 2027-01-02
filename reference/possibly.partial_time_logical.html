@@ -52,7 +52,13 @@
 
 
 <dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>
-<dd><p>the resolution of assessment, a column or index</p></dd>
+<dd><p>the resolution of assessment: a field name (<code>"year"</code>, <code>"month"</code>,
+<code>"day"</code>, <code>"hour"</code>, <code>"min"</code> or <code>"sec"</code>) or a column number.  For <code>&lt;</code>, <code>&lt;=</code>,
+<code>&gt;</code> and <code>&gt;=</code>, a field compares the two values truncated to it, as whole
+years, months and so on, in UTC: <code>"2019" &lt; "2020"</code> is <code>TRUE</code> by year, and
+<code>"2019-05" &lt; "2019-06"</code> is <code>FALSE</code> by year, both being in 2019, and <code>TRUE</code>
+by month.  <code>"sec"</code>, the default, compares the times themselves.  For <code>==</code>
+and <code>!=</code>, a field compares the fields from the year down to it.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

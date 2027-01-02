@@ -42,7 +42,13 @@ inclusive or exclusive.
 Internally, `timespan` objects are represented as a three-dimensional
 array of partial time fields, with an added column representing whether
 each time is inclusive or exclusive. You may inspect this representation
-using `vctrs::field(<tmspn>, "tmspn_arr")`.
+using `vctrs::field(<tmspn>, "tmspn_arr")`. A second field,
+`vctrs::field(<tmspn>, "tmspn_open_end")`, says for each timespan
+whether its end stands for no bound at all. It is `TRUE` only for the
+timespan of a `partial_time` whose year is unknown, which can be any
+year: its end is written in the last four-digit year that has its date,
+and compares as later than any time. An end given explicitly is never
+open, whatever its year.
 
 A timespan whose end is before its start is an error. The two are
 compared as partial times are compared with `<`, so the end is before

@@ -11,11 +11,22 @@
 - [`as.timespan()`](https://humanpred.github.io/parttime/reference/as.timespan.md)
   : Cast an object to a timespan
 
+## Parsers
+
+Functions that read text, for the `format` argument of
+[`as.parttime()`](https://humanpred.github.io/parttime/reference/as.parttime.md)
+
+- [`parse_cdisc_datetime()`](https://humanpred.github.io/parttime/reference/parse_parttime.md)
+  [`parse_iso8601_datetime()`](https://humanpred.github.io/parttime/reference/parse_parttime.md)
+  [`parse_to_parttime_matrix()`](https://humanpred.github.io/parttime/reference/parse_parttime.md)
+  : Parse date-time text to a matrix of partial time fields
+
 ## Options
 
 - [`parttime_options`](https://humanpred.github.io/parttime/reference/parttime_options.md)
   [`parttime.assume_tz_offset`](https://humanpred.github.io/parttime/reference/parttime_options.md)
   [`parttime.print_verbose`](https://humanpred.github.io/parttime/reference/parttime_options.md)
+  [`parttime.as_error`](https://humanpred.github.io/parttime/reference/parttime_options.md)
   : Options that parttime reads
 
 ## Class Helpers
@@ -26,6 +37,8 @@
   : Test whether a partial_time object's date components are incomplete
 - [`has_partial_time()`](https://humanpred.github.io/parttime/reference/has_partial_time.md)
   : Test whether a partial_time object's time components are incomplete
+- [`is_partial_difftime()`](https://humanpred.github.io/parttime/reference/is_partial_difftime.md)
+  : Test whether an object is a partial difftime
 - [`is_partial_time()`](https://humanpred.github.io/parttime/reference/is_parttime.md)
   [`is.partial_time()`](https://humanpred.github.io/parttime/reference/is_parttime.md)
   [`is_parttime()`](https://humanpred.github.io/parttime/reference/is_parttime.md)
@@ -40,6 +53,14 @@
 
 - [`c(`*`<partial_time>`*`)`](https://humanpred.github.io/parttime/reference/c.partial_time.md)
   : Concatenate partial_time objects
+- [`diff(`*`<partial_time>`*`)`](https://humanpred.github.io/parttime/reference/partial_difftime.md)
+  [`units(`*`<partial_difftime>`*`)`](https://humanpred.github.io/parttime/reference/partial_difftime.md)
+  [`` `units<-`( ``*`<partial_difftime>`*`)`](https://humanpred.github.io/parttime/reference/partial_difftime.md)
+  [`as.double(`*`<partial_difftime>`*`)`](https://humanpred.github.io/parttime/reference/partial_difftime.md)
+  [`format(`*`<partial_difftime>`*`)`](https://humanpred.github.io/parttime/reference/partial_difftime.md)
+  [`as.character(`*`<partial_difftime>`*`)`](https://humanpred.github.io/parttime/reference/partial_difftime.md)
+  [`c(`*`<partial_difftime>`*`)`](https://humanpred.github.io/parttime/reference/partial_difftime.md)
+  : The difference of two partial times
 - [`is.na(`*`<partial_time>`*`)`](https://humanpred.github.io/parttime/reference/is.na.partial_time.md)
   : Check if elements of a partial time vector is NA
 - [`is.na(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/is.na.timespan.md)
@@ -47,6 +68,13 @@
 - [`max(`*`<partial_time>`*`)`](https://humanpred.github.io/parttime/reference/max.partial_time.md)
   [`range(`*`<partial_time>`*`)`](https://humanpred.github.io/parttime/reference/max.partial_time.md)
   : Get the maximum of a parttime vector
+- [`xtfrm(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/timespan_order.md)
+  [`vec_proxy_compare(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/timespan_order.md)
+  [`vec_proxy_order(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/timespan_order.md)
+  [`min(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/timespan_order.md)
+  [`max(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/timespan_order.md)
+  [`range(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/timespan_order.md)
+  : Timespans have no order
 - [`min(`*`<partial_time>`*`)`](https://humanpred.github.io/parttime/reference/min.partial_time.md)
   : Get the minimum of a parttime vector
 - [`format(`*`<partial_time>`*`)`](https://humanpred.github.io/parttime/reference/format.partial_time.md)
@@ -68,10 +96,19 @@
 
 ### stats-style timeseries accessors
 
-- [`start()`](https://humanpred.github.io/parttime/reference/start.md) :
-  start S3 generic
-- [`end()`](https://humanpred.github.io/parttime/reference/end.md) : end
-  S3 generic
+- [`start(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/start.timespan.md)
+  [`end(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/start.timespan.md)
+  : Retrieve the start or end of a timespan
+- [`xtfrm(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/timespan_order.md)
+  [`vec_proxy_compare(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/timespan_order.md)
+  [`vec_proxy_order(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/timespan_order.md)
+  [`min(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/timespan_order.md)
+  [`max(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/timespan_order.md)
+  [`range(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/timespan_order.md)
+  : Timespans have no order
+- [`vec_proxy_equal(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/timespan_identity.md)
+  [`mtfrm(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/timespan_identity.md)
+  : Identical timespans
 
 ### lubridate-style accessors & assignment
 
@@ -79,28 +116,28 @@
 `year<-`)
 
 - [`year()`](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md)
-  [`` `year<-`() ``](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md)
   [`month()`](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md)
-  [`` `month<-`() ``](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md)
   [`mday()`](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md)
   [`` `mday<-`() ``](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md)
   [`day()`](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md)
   [`` `day<-`() ``](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md)
   [`hour()`](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md)
-  [`` `hour<-`() ``](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md)
   [`minute()`](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md)
-  [`` `minute<-`() ``](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md)
   [`second()`](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md)
-  [`` `second<-`() ``](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md)
   [`tz()`](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md)
   [`` `tz<-`() ``](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md)
+  [`` `year<-`( ``*`<partial_time>`*`)`](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md)
+  [`` `month<-`( ``*`<partial_time>`*`)`](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md)
+  [`` `hour<-`( ``*`<partial_time>`*`)`](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md)
+  [`` `minute<-`( ``*`<partial_time>`*`)`](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md)
+  [`` `second<-`( ``*`<partial_time>`*`)`](https://humanpred.github.io/parttime/reference/parttime_access_and_assign.md)
   : Datetime component access and assignment functions
 - [`as.interval(`*`<partial_time>`*`)`](https://humanpred.github.io/parttime/reference/as.interval-partial_time-method.md)
   : Wrapper for lubridate as.interval
 - [`as.interval(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/as.interval-timespan-method.md)
   : Wrapper for lubridate as.interval
 - [`is.timespan()`](https://humanpred.github.io/parttime/reference/is.timespan.md)
-  : Shorthand for checking timespan inheritance
+  : Deprecated: check for a parttime timespan
 
 ### pillar methods
 
@@ -119,6 +156,8 @@
 
 ## Operators
 
+- [`Ops(`*`<partial_difftime>`*`)`](https://humanpred.github.io/parttime/reference/Ops.partial_difftime.md)
+  : Comparison of partial difftimes
 - [`Ops(`*`<partial_time>`*`)`](https://humanpred.github.io/parttime/reference/Ops.partial_time.md)
   : Handler for Ops generics for partial_time objects
 - [`Ops(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/Ops.timespan.md)
@@ -140,6 +179,26 @@
   [`` `[[<-`( ``*`<partial_time_logical>`*`)`](https://humanpred.github.io/parttime/reference/sub-.partial_time_logical.md)
   : Subset a partial time comparison
 
+## Differences
+
+The difference of two partial times, a range of durations
+
+- [`diff(`*`<partial_time>`*`)`](https://humanpred.github.io/parttime/reference/partial_difftime.md)
+  [`units(`*`<partial_difftime>`*`)`](https://humanpred.github.io/parttime/reference/partial_difftime.md)
+  [`` `units<-`( ``*`<partial_difftime>`*`)`](https://humanpred.github.io/parttime/reference/partial_difftime.md)
+  [`as.double(`*`<partial_difftime>`*`)`](https://humanpred.github.io/parttime/reference/partial_difftime.md)
+  [`format(`*`<partial_difftime>`*`)`](https://humanpred.github.io/parttime/reference/partial_difftime.md)
+  [`as.character(`*`<partial_difftime>`*`)`](https://humanpred.github.io/parttime/reference/partial_difftime.md)
+  [`c(`*`<partial_difftime>`*`)`](https://humanpred.github.io/parttime/reference/partial_difftime.md)
+  : The difference of two partial times
+- [`lower()`](https://humanpred.github.io/parttime/reference/lower.md)
+  [`upper()`](https://humanpred.github.io/parttime/reference/lower.md) :
+  The least and the greatest of a partial difftime
+- [`is_partial_difftime()`](https://humanpred.github.io/parttime/reference/is_partial_difftime.md)
+  : Test whether an object is a partial difftime
+- [`as.difftime(`*`<partial_difftime>`*`)`](https://humanpred.github.io/parttime/reference/as.difftime-partial_difftime-method.md)
+  : The exact value of a partial difftime
+
 ## Imputation
 
 - [`impute_time()`](https://humanpred.github.io/parttime/reference/impute_time.md)
@@ -151,6 +210,8 @@
   [`impute_time_mid()`](https://humanpred.github.io/parttime/reference/impute_time.md)
   [`impute_date_mid()`](https://humanpred.github.io/parttime/reference/impute_time.md)
   : Impute a partial time object with a timestamp or specific fields
+- [`coarsest_unknown()`](https://humanpred.github.io/parttime/reference/coarsest_unknown.md)
+  : The coarsest field of a partial time that is unknown
 
 ## Utilities
 
@@ -193,6 +254,16 @@ the underlying matrix.
 
 ## vctrs interoperability
 
+- [`vec_proxy_equal(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/timespan_identity.md)
+  [`mtfrm(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/timespan_identity.md)
+  : Identical timespans
+- [`xtfrm(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/timespan_order.md)
+  [`vec_proxy_compare(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/timespan_order.md)
+  [`vec_proxy_order(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/timespan_order.md)
+  [`min(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/timespan_order.md)
+  [`max(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/timespan_order.md)
+  [`range(`*`<timespan>`*`)`](https://humanpred.github.io/parttime/reference/timespan_order.md)
+  : Timespans have no order
 - [`vec_cast(`*`<partial_time.Date>`*`)`](https://humanpred.github.io/parttime/reference/vec_cast.partial_time.Date.md)
   : Cast a Date to a partial time
 - [`vec_cast(`*`<partial_time.POSIXt>`*`)`](https://humanpred.github.io/parttime/reference/vec_cast.partial_time.POSIXt.md)
@@ -225,6 +296,8 @@ the underlying matrix.
   [`vec_ptype2(`*`<Date.partial_time>`*`)`](https://humanpred.github.io/parttime/reference/vec_ptype2.partial_time.md)
   [`vec_ptype2(`*`<partial_time.POSIXct>`*`)`](https://humanpred.github.io/parttime/reference/vec_ptype2.partial_time.md)
   [`vec_ptype2(`*`<POSIXct.partial_time>`*`)`](https://humanpred.github.io/parttime/reference/vec_ptype2.partial_time.md)
+  [`vec_ptype2(`*`<partial_time.POSIXlt>`*`)`](https://humanpred.github.io/parttime/reference/vec_ptype2.partial_time.md)
+  [`vec_ptype2(`*`<POSIXlt.partial_time>`*`)`](https://humanpred.github.io/parttime/reference/vec_ptype2.partial_time.md)
   : Common type of a partial_time and a date or date-time
 - [`vec_ptype_abbr(`*`<partial_time>`*`)`](https://humanpred.github.io/parttime/reference/vec_ptype_abbr.partial_time.md)
   : Abbreviated partial time class name

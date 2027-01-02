@@ -19,7 +19,8 @@ vec_cast(
   missing_hour = FALSE,
   missing_minute = FALSE,
   missing_second = FALSE,
-  missing_tz = FALSE
+  missing_tz = FALSE,
+  on.na = "warning"
 )
 ```
 
@@ -44,6 +45,13 @@ vec_cast(
 
   a logical vector, recycled to the length of `x`, marking the elements
   whose component was never collected.
+
+- on.na:
+
+  a `function` used to signal a condition for new `NA` values introduced
+  by coercion, a `character` value among `"error"`, `"warning"` or
+  `"suppress"` (for silencing messages) or `NULL` equivalent to
+  `"suppress"`.
 
 ## Value
 

@@ -22,7 +22,12 @@ as.timespan(
 - ...:
 
   Additional arguments passed to the cast for the class of `x`. For a
-  character `x` they are passed on to `format`.
+  character `x` they are passed on to `format`. The default `format`
+  takes `expanded_years`: with `expanded_years = TRUE` it also reads a
+  year below 0000 or above 9999 written with a sign and five or six
+  digits, such as `"+10000"`, the end of the timespan of the year 9999.
+  See
+  [`parse_iso8601_datetime()`](https://humanpred.github.io/parttime/reference/parse_parttime.md).
 
 - format:
 

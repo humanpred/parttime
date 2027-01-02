@@ -69,6 +69,22 @@
         </dt>
         <dd>Cast an object to a timespan</dd>
       </dl></div><div class="section level2">
+      <h2 id="parsers">Parsers<a class="anchor" aria-label="anchor" href="#parsers"></a></h2>
+
+      <div class="section-desc"><p>Functions that read text, for the <code>format</code> argument of <code><a href="../reference/as.parttime.html">as.parttime()</a></code></p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="parse_parttime.html">parse_cdisc_datetime()</a></code> <code><a href="parse_parttime.html">parse_iso8601_datetime()</a></code> <code><a href="parse_parttime.html">parse_to_parttime_matrix()</a></code>
+
+        </dt>
+        <dd>Parse date-time text to a matrix of partial time fields</dd>
+      </dl></div><div class="section level2">
       <h2 id="options">Options<a class="anchor" aria-label="anchor" href="#options"></a></h2>
 
 
@@ -80,7 +96,7 @@
 
       <dl><dt>
 
-          <code><a href="parttime_options.html">parttime_options</a></code> <code><a href="parttime_options.html">parttime.assume_tz_offset</a></code> <code><a href="parttime_options.html">parttime.print_verbose</a></code>
+          <code><a href="parttime_options.html">parttime_options</a></code> <code><a href="parttime_options.html">parttime.assume_tz_offset</a></code> <code><a href="parttime_options.html">parttime.print_verbose</a></code> <code><a href="parttime_options.html">parttime.as_error</a></code>
 
         </dt>
         <dd>Options that parttime reads</dd>
@@ -114,6 +130,13 @@
 
         </dt>
         <dd>Test whether a partial_time object's time components are incomplete</dd>
+
+        <dt>
+
+          <code><a href="is_partial_difftime.html">is_partial_difftime()</a></code>
+
+        </dt>
+        <dd>Test whether an object is a partial difftime</dd>
 
         <dt>
 
@@ -152,6 +175,13 @@
 
         <dt>
 
+          <code><a href="partial_difftime.html">diff(<i>&lt;partial_time&gt;</i>)</a></code> <code><a href="partial_difftime.html">units(<i>&lt;partial_difftime&gt;</i>)</a></code> <code><a href="partial_difftime.html">`units&lt;-`(<i>&lt;partial_difftime&gt;</i>)</a></code> <code><a href="partial_difftime.html">as.double(<i>&lt;partial_difftime&gt;</i>)</a></code> <code><a href="partial_difftime.html">format(<i>&lt;partial_difftime&gt;</i>)</a></code> <code><a href="partial_difftime.html">as.character(<i>&lt;partial_difftime&gt;</i>)</a></code> <code><a href="partial_difftime.html">c(<i>&lt;partial_difftime&gt;</i>)</a></code>
+
+        </dt>
+        <dd>The difference of two partial times</dd>
+
+        <dt>
+
           <code><a href="is.na.partial_time.html">is.na(<i>&lt;partial_time&gt;</i>)</a></code>
 
         </dt>
@@ -170,6 +200,13 @@
 
         </dt>
         <dd>Get the maximum of a parttime vector</dd>
+
+        <dt>
+
+          <code><a href="timespan_order.html">xtfrm(<i>&lt;timespan&gt;</i>)</a></code> <code><a href="timespan_order.html">vec_proxy_compare(<i>&lt;timespan&gt;</i>)</a></code> <code><a href="timespan_order.html">vec_proxy_order(<i>&lt;timespan&gt;</i>)</a></code> <code><a href="timespan_order.html">min(<i>&lt;timespan&gt;</i>)</a></code> <code><a href="timespan_order.html">max(<i>&lt;timespan&gt;</i>)</a></code> <code><a href="timespan_order.html">range(<i>&lt;timespan&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Timespans have no order</dd>
 
         <dt>
 
@@ -231,17 +268,24 @@
 
       <dl><dt>
 
-          <code><a href="start.html">start()</a></code>
+          <code><a href="start.timespan.html">start(<i>&lt;timespan&gt;</i>)</a></code> <code><a href="start.timespan.html">end(<i>&lt;timespan&gt;</i>)</a></code>
 
         </dt>
-        <dd>start S3 generic</dd>
+        <dd>Retrieve the start or end of a timespan</dd>
 
         <dt>
 
-          <code><a href="end.html">end()</a></code>
+          <code><a href="timespan_order.html">xtfrm(<i>&lt;timespan&gt;</i>)</a></code> <code><a href="timespan_order.html">vec_proxy_compare(<i>&lt;timespan&gt;</i>)</a></code> <code><a href="timespan_order.html">vec_proxy_order(<i>&lt;timespan&gt;</i>)</a></code> <code><a href="timespan_order.html">min(<i>&lt;timespan&gt;</i>)</a></code> <code><a href="timespan_order.html">max(<i>&lt;timespan&gt;</i>)</a></code> <code><a href="timespan_order.html">range(<i>&lt;timespan&gt;</i>)</a></code>
 
         </dt>
-        <dd>end S3 generic</dd>
+        <dd>Timespans have no order</dd>
+
+        <dt>
+
+          <code><a href="timespan_identity.html">vec_proxy_equal(<i>&lt;timespan&gt;</i>)</a></code> <code><a href="timespan_identity.html">mtfrm(<i>&lt;timespan&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Identical timespans</dd>
       </dl></div><div class="section level2">
 
       <h3 id="lubridate-style-accessors-assignment">lubridate-style accessors &amp; assignment<a class="anchor" aria-label="anchor" href="#lubridate-style-accessors-assignment"></a></h3>
@@ -254,7 +298,7 @@
 
       <dl><dt>
 
-          <code><a href="parttime_access_and_assign.html">year()</a></code> <code><a href="parttime_access_and_assign.html">`year&lt;-`()</a></code> <code><a href="parttime_access_and_assign.html">month()</a></code> <code><a href="parttime_access_and_assign.html">`month&lt;-`()</a></code> <code><a href="parttime_access_and_assign.html">mday()</a></code> <code><a href="parttime_access_and_assign.html">`mday&lt;-`()</a></code> <code><a href="parttime_access_and_assign.html">day()</a></code> <code><a href="parttime_access_and_assign.html">`day&lt;-`()</a></code> <code><a href="parttime_access_and_assign.html">hour()</a></code> <code><a href="parttime_access_and_assign.html">`hour&lt;-`()</a></code> <code><a href="parttime_access_and_assign.html">minute()</a></code> <code><a href="parttime_access_and_assign.html">`minute&lt;-`()</a></code> <code><a href="parttime_access_and_assign.html">second()</a></code> <code><a href="parttime_access_and_assign.html">`second&lt;-`()</a></code> <code><a href="parttime_access_and_assign.html">tz()</a></code> <code><a href="parttime_access_and_assign.html">`tz&lt;-`()</a></code>
+          <code><a href="parttime_access_and_assign.html">year()</a></code> <code><a href="parttime_access_and_assign.html">month()</a></code> <code><a href="parttime_access_and_assign.html">mday()</a></code> <code><a href="parttime_access_and_assign.html">`mday&lt;-`()</a></code> <code><a href="parttime_access_and_assign.html">day()</a></code> <code><a href="parttime_access_and_assign.html">`day&lt;-`()</a></code> <code><a href="parttime_access_and_assign.html">hour()</a></code> <code><a href="parttime_access_and_assign.html">minute()</a></code> <code><a href="parttime_access_and_assign.html">second()</a></code> <code><a href="parttime_access_and_assign.html">tz()</a></code> <code><a href="parttime_access_and_assign.html">`tz&lt;-`()</a></code> <code><a href="parttime_access_and_assign.html">`year&lt;-`(<i>&lt;partial_time&gt;</i>)</a></code> <code><a href="parttime_access_and_assign.html">`month&lt;-`(<i>&lt;partial_time&gt;</i>)</a></code> <code><a href="parttime_access_and_assign.html">`hour&lt;-`(<i>&lt;partial_time&gt;</i>)</a></code> <code><a href="parttime_access_and_assign.html">`minute&lt;-`(<i>&lt;partial_time&gt;</i>)</a></code> <code><a href="parttime_access_and_assign.html">`second&lt;-`(<i>&lt;partial_time&gt;</i>)</a></code>
 
         </dt>
         <dd>Datetime component access and assignment functions</dd>
@@ -278,7 +322,7 @@
           <code><a href="is.timespan.html">is.timespan()</a></code>
 
         </dt>
-        <dd>Shorthand for checking timespan inheritance</dd>
+        <dd>Deprecated: check for a parttime timespan</dd>
       </dl></div><div class="section level2">
 
       <h3 id="pillar-methods">pillar methods<a class="anchor" aria-label="anchor" href="#pillar-methods"></a></h3>
@@ -342,6 +386,13 @@
 
       <dl><dt>
 
+          <code><a href="Ops.partial_difftime.html">Ops(<i>&lt;partial_difftime&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Comparison of partial difftimes</dd>
+
+        <dt>
+
           <code><a href="Ops.partial_time.html">Ops(<i>&lt;partial_time&gt;</i>)</a></code>
 
         </dt>
@@ -396,6 +447,43 @@
         </dt>
         <dd>Subset a partial time comparison</dd>
       </dl></div><div class="section level2">
+      <h2 id="differences">Differences<a class="anchor" aria-label="anchor" href="#differences"></a></h2>
+
+      <div class="section-desc"><p>The difference of two partial times, a range of durations</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="partial_difftime.html">diff(<i>&lt;partial_time&gt;</i>)</a></code> <code><a href="partial_difftime.html">units(<i>&lt;partial_difftime&gt;</i>)</a></code> <code><a href="partial_difftime.html">`units&lt;-`(<i>&lt;partial_difftime&gt;</i>)</a></code> <code><a href="partial_difftime.html">as.double(<i>&lt;partial_difftime&gt;</i>)</a></code> <code><a href="partial_difftime.html">format(<i>&lt;partial_difftime&gt;</i>)</a></code> <code><a href="partial_difftime.html">as.character(<i>&lt;partial_difftime&gt;</i>)</a></code> <code><a href="partial_difftime.html">c(<i>&lt;partial_difftime&gt;</i>)</a></code>
+
+        </dt>
+        <dd>The difference of two partial times</dd>
+
+        <dt>
+
+          <code><a href="lower.html">lower()</a></code> <code><a href="lower.html">upper()</a></code>
+
+        </dt>
+        <dd>The least and the greatest of a partial difftime</dd>
+
+        <dt>
+
+          <code><a href="is_partial_difftime.html">is_partial_difftime()</a></code>
+
+        </dt>
+        <dd>Test whether an object is a partial difftime</dd>
+
+        <dt>
+
+          <code><a href="as.difftime-partial_difftime-method.html">as.difftime(<i>&lt;partial_difftime&gt;</i>)</a></code>
+
+        </dt>
+        <dd>The exact value of a partial difftime</dd>
+      </dl></div><div class="section level2">
       <h2 id="imputation">Imputation<a class="anchor" aria-label="anchor" href="#imputation"></a></h2>
 
 
@@ -411,6 +499,13 @@
 
         </dt>
         <dd>Impute a partial time object with a timestamp or specific fields</dd>
+
+        <dt>
+
+          <code><a href="coarsest_unknown.html">coarsest_unknown()</a></code>
+
+        </dt>
+        <dd>The coarsest field of a partial time that is unknown</dd>
       </dl></div><div class="section level2">
       <h2 id="utilities">Utilities<a class="anchor" aria-label="anchor" href="#utilities"></a></h2>
 
@@ -525,6 +620,20 @@
 
       <dl><dt>
 
+          <code><a href="timespan_identity.html">vec_proxy_equal(<i>&lt;timespan&gt;</i>)</a></code> <code><a href="timespan_identity.html">mtfrm(<i>&lt;timespan&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Identical timespans</dd>
+
+        <dt>
+
+          <code><a href="timespan_order.html">xtfrm(<i>&lt;timespan&gt;</i>)</a></code> <code><a href="timespan_order.html">vec_proxy_compare(<i>&lt;timespan&gt;</i>)</a></code> <code><a href="timespan_order.html">vec_proxy_order(<i>&lt;timespan&gt;</i>)</a></code> <code><a href="timespan_order.html">min(<i>&lt;timespan&gt;</i>)</a></code> <code><a href="timespan_order.html">max(<i>&lt;timespan&gt;</i>)</a></code> <code><a href="timespan_order.html">range(<i>&lt;timespan&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Timespans have no order</dd>
+
+        <dt>
+
           <code><a href="vec_cast.partial_time.Date.html">vec_cast(<i>&lt;partial_time.Date&gt;</i>)</a></code>
 
         </dt>
@@ -616,7 +725,7 @@
 
         <dt>
 
-          <code><a href="vec_ptype2.partial_time.html">vec_ptype2(<i>&lt;partial_time.Date&gt;</i>)</a></code> <code><a href="vec_ptype2.partial_time.html">vec_ptype2(<i>&lt;Date.partial_time&gt;</i>)</a></code> <code><a href="vec_ptype2.partial_time.html">vec_ptype2(<i>&lt;partial_time.POSIXct&gt;</i>)</a></code> <code><a href="vec_ptype2.partial_time.html">vec_ptype2(<i>&lt;POSIXct.partial_time&gt;</i>)</a></code>
+          <code><a href="vec_ptype2.partial_time.html">vec_ptype2(<i>&lt;partial_time.Date&gt;</i>)</a></code> <code><a href="vec_ptype2.partial_time.html">vec_ptype2(<i>&lt;Date.partial_time&gt;</i>)</a></code> <code><a href="vec_ptype2.partial_time.html">vec_ptype2(<i>&lt;partial_time.POSIXct&gt;</i>)</a></code> <code><a href="vec_ptype2.partial_time.html">vec_ptype2(<i>&lt;POSIXct.partial_time&gt;</i>)</a></code> <code><a href="vec_ptype2.partial_time.html">vec_ptype2(<i>&lt;partial_time.POSIXlt&gt;</i>)</a></code> <code><a href="vec_ptype2.partial_time.html">vec_ptype2(<i>&lt;POSIXlt.partial_time&gt;</i>)</a></code>
 
         </dt>
         <dd>Common type of a partial_time and a date or date-time</dd>

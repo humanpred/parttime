@@ -46,12 +46,11 @@ hour, minute and second in UTC, one row per element.
 The key is the date and time of each value as it reads in UTC, compared
 field by field from the year down.
 
-- A value recorded with a UTC offset is converted with
-  [`to_gmt()`](https://humanpred.github.io/parttime/reference/to_gmt.md),
-  so `10:00+05:00`, which is 05:00 in UTC, comes before `08:00Z`. `<`
-  makes the same conversion, so for values with every field known the
-  order agrees with `<`. Only the key is converted: the values keep the
-  offset they were written with.
+- A value recorded with a UTC offset is converted to UTC, so
+  `10:00+05:00`, which is 05:00 in UTC, comes before `08:00Z`. `<` makes
+  the same conversion, so for values with every field known the order
+  agrees with `<`. Only the key is converted: the values keep the offset
+  they were written with.
 
 - A value whose offset is unknown cannot be converted. That arises when
   the option `parttime.assume_tz_offset` was `NA` as the value was made;

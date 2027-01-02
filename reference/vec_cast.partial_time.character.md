@@ -25,12 +25,43 @@ vec_cast(x, to, ..., format = parse_iso8601_datetime, on.na = warning)
 
 - format:
 
-  a `function` or `character` value. If a `function`, it should accept a
-  character vector and return a matrix of parttime components. If a
-  `character` it should provide a regular exprssion which contains
-  capture groups for each of the parttime components. See
-  [parse_to_parttime_matrix](https://humanpred.github.io/parttime/reference/parse_parttime.md)'s
-  `regex` parameter for more details.
+  a `function` or `character` value that reads a character `x`. The
+  parsers of the package, listed in the
+  [Parsers](https://humanpred.github.io/parttime/reference/index.html#parsers)
+  section of the reference index, are:
+
+  - [`parse_iso8601_datetime()`](https://humanpred.github.io/parttime/reference/parse_parttime.md),
+    the default, which reads ISO 8601;
+
+  - [`parse_cdisc_datetime()`](https://humanpred.github.io/parttime/reference/parse_parttime.md),
+    which reads the CDISC SDTM form, with `-` for a component that is
+    unknown before a known one (`"2003---15"`);
+
+  - [`parse_to_parttime_matrix()`](https://humanpred.github.io/parttime/reference/parse_parttime.md),
+    which reads text with a regular expression.
+
+  A `function` should accept a character vector and return a matrix of
+  parttime components. A `character` value is a Perl regular expression,
+  read by
+  [`parse_to_parttime_matrix()`](https://humanpred.github.io/parttime/reference/parse_parttime.md),
+  whose named capture groups give the components: `year`, `month`,
+  `day`, `hour`, `min`, `sec` and `tzhour`, for example
+  `format = "^(?<year>\\d{4})$"`. Anchor the pattern with `^` and `$`:
+  without them it may match part of the text, so that `"12345"` would be
+  read as the year 1234. A pattern may name only some of them, and the
+  fields it does not name are unknown.
+
+  The default parser reads ISO 8601 strictly, and does not read a month
+  or a day written with one digit. Such text is read with a pattern:
+
+      as.parttime(
+        c("2024-7-3", "2022-5"),
+        format = "^(?<year>\\d{4})(-(?<month>\\d{1,2})(-(?<day>\\d{1,2}))?)?$"
+      )
+
+  gives 2024-07-03 and 2022-05. See
+  [`parse_to_parttime_matrix()`](https://humanpred.github.io/parttime/reference/parse_parttime.md)
+  for more details.
 
 - on.na:
 
@@ -65,9 +96,11 @@ dates <- c(
 )
 
 as.parttime(dates)
-#> Warning: Date strings including week and excluding weekday can not be fully
-#> represented. To avoid loss of datetime resolution, such partial dates
-#> are best represented as timespans. See `?timespan`.
+#> Warning: A partial time cannot hold an ISO 8601 week, so a week date with no
+#> weekday keeps only what all seven days of the week share. 1 kept the
+#> year, and the month where the week is inside one ('2005-W13'). To avoid
+#> loss of datetime resolution, such partial dates are best represented as
+#> timespans. See `?timespan`.
 #> <partial_time<YMDhms+tz>[15]> 
 #>  [1] NA                              "2001"                         
 #>  [3] "2002-01-01"                    "2004-09-01"                   

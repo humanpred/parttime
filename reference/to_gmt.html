@@ -52,14 +52,20 @@
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A time object adjusted to GMT time, in which the values that have
-an offset have the offset zero</p>
+    <p>A time object adjusted to GMT time, in which the values that could
+be converted have the offset zero and the others are unchanged</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>A value whose UTC offset is unknown cannot be converted: which time it is in
 GMT depends on the offset.  It is returned as it is, its offset still
 unknown.</p>
+<p>Nor can a value that stops before the fields its offset moves.  An offset
+of whole hours moves the hour, and one with minutes moves the minute too, so
+<code>"2020-01-01T10+05:30"</code>, which lies between 04:30 and 05:30 in UTC, has no
+single UTC hour, and a date with an offset other than zero has no single UTC
+date.  Such a value is returned as it is, at its own offset, as a value with
+an unknown offset is.  A value at offset zero needs no conversion.</p>
     </div>
 
     <div class="section level2">
@@ -67,6 +73,11 @@ unknown.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">to_gmt</span><span class="op">(</span><span class="fu"><a href="as.parttime.html">as.parttime</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2015-04-13T23:30:00+02:00"</span>, <span class="st">"2015-04-13T02:30:00-05:00"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;partial_time&lt;YMDhmsZ&gt;[2]&gt; </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2015<span style="color: #949494;">-0</span>4<span style="color: #949494;">-</span>13 21<span style="color: #949494;">:</span>30<span style="color: #949494;">:</span>00" "2015<span style="color: #949494;">-0</span>4<span style="color: #949494;">-</span>13 <span style="color: #949494;">0</span>7<span style="color: #949494;">:</span>30<span style="color: #949494;">:</span>00" </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># an hour at an offset with minutes has no single hour in UTC</span></span></span>
+<span class="r-in"><span><span class="fu">to_gmt</span><span class="op">(</span><span class="fu"><a href="as.parttime.html">as.parttime</a></span><span class="op">(</span><span class="st">"2015-04-13T10+05:30"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;partial_time&lt;YMDh<span style="color: #BB0000;">ms</span>+05:30&gt;[1]&gt; </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2015<span style="color: #949494;">-0</span>4<span style="color: #949494;">-</span>13 10+05<span style="color: #949494;">:</span>30" </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

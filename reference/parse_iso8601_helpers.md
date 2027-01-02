@@ -22,7 +22,11 @@ is_iso8601_frac(x)
 
 is_missing_iso8601_week(x)
 
+iso8601_week1_monday(year)
+
 recalc_ymd_from_weekday(x)
+
+recalc_ym_from_week(x)
 
 recalc_md_from_yearday(x)
 
@@ -48,6 +52,14 @@ non-missing values in specific fields.
 
 Test whether rows of the matrix give a week that their year does not
 have. A year has 52 or 53 ISO 8601 weeks, numbered from 1.
+
+## iso8601_week1_monday
+
+The Monday of week 1 of each year, in days from 1970-01-01. The day
+counts of `civil_to_days()` hold for any year, where
+[`lubridate::make_date()`](https://lubridate.tidyverse.org/reference/make_datetime.html)
+gives wrong dates for the years of six digits that an expanded year can
+have.
 
 ## recalc\_\* functions
 
