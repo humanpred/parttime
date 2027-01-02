@@ -40,6 +40,14 @@
   before a known one (`"2019---07"`) needs `format = parse_cdisc_datetime`, as
   any such text does.
 
+* A regular expression given as `format` may capture a month as its English
+  name or three-letter abbreviation, in any case: `"12 NOV 2020"` is
+  2020-11-12.  A value for which the expression captures other text that is not
+  a number, such as `"UN"` for a day, is `NA` and reported as a parse failure,
+  as it is for a `format` function that returns such text.  The field was
+  dropped and the rest of the value kept, so `"12 NOV 2020"` was the 12th of an
+  unknown month, with only the warning "NAs introduced by coercion".
+
 * Bring the tooling up to date (#59).
 * Print an unknown datetime component as `?` rather than as zero (#60).
 * Do not count an assumed UTC offset as a recorded value (#61).

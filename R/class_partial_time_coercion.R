@@ -26,7 +26,8 @@
 #'   `tzhour`, for example `format = "^(?<year>\\d{4})$"`.  Anchor the
 #'   pattern with `^` and `$`: without them it may match part of the text, so
 #'   that `"12345"` would be read as the year 1234.  A pattern may name
-#'   only some of them, and the fields it does not name are unknown.
+#'   only some of them, and the fields it does not name are unknown.  A month
+#'   may be captured as its English name or three-letter abbreviation.
 #'
 #'   The default parser reads ISO 8601 strictly, and does not read a month or
 #'   a day written with one digit.  Such text is read with a pattern:
@@ -73,6 +74,14 @@
 #' )
 #' # <partial_time<YMDhmsZ>[2]>
 #' # [1] "2024-07-03" "2022-05"
+#'
+#' # a month written as its name, and text that stands for an unknown field
+#' as.parttime(
+#'   c("12 NOV 2020", "UN Dec 2019", "UN UNK 2019"),
+#'   format = "^(?:UN|(?<day>\\d{1,2})) (?:UNK|(?<month>[A-Za-z]{3})) (?<year>\\d{4})$"
+#' )
+#' # <partial_time<YMDhmsZ>[3]>
+#' # [1] "2020-11-12" "2019-12"    "2019"
 #'
 #' # format function that returns a matrix of components
 #' utf8_str <- function(x) intToUtf8(utf8ToInt(x) - 16)
