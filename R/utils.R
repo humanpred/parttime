@@ -63,24 +63,6 @@ matrix_field_cond <- function(x, includes, excludes) {
 
 
 
-warn_repr_data_loss <- function(x, includes, excludes) {
-  inc <- apply(!is.na(x[, includes, drop = FALSE]), 1L, all)
-  exc <- apply(is.na(x[, excludes, drop = FALSE]), 1L, all)
-  if (!any(inc & exc)) return()
-
-  warning(wrap(
-    "Date strings ",
-    if (length(includes)) paste0("including ", spoken_list(includes), " "),
-    if (length(includes) && length(excludes)) "and ",
-    if (length(excludes)) paste0("excluding ", spoken_list(excludes), " "),
-    "can not be fully represented. ",
-    "To avoid loss of datetime resolution, such partial ",
-    "dates are best represented as timespans. See `?timespan`."
-  ))
-}
-
-
-
 # Warn when a conversion needs a field that a value does not record.  `...`
 # names the fields the conversion reads, and every field when empty; `skip`
 # marks values that the conversion reads without them.  A value

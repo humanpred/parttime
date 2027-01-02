@@ -10,14 +10,43 @@ as.parttime(x, ..., format = parse_iso8601_datetime, on.na = "warning")
 \item{x}{an object for coersion}
 
 \item{...}{Additional arguments passed to \code{format} when a function is
-provided.}
+provided.  The default parser takes \code{warn} and \code{expanded_years}: with
+\code{expanded_years = TRUE} it also reads a year below 0000 or above 9999
+written with a sign and five or six digits, such as \code{"+12345"}.  See
+\code{\link[=parse_iso8601_datetime]{parse_iso8601_datetime()}}.}
 
-\item{format}{a \code{function} or \code{character} value. If a
-\code{function}, it should accept a character vector and return a matrix of
-parttime components. If a \code{character} it should provide a regular
-exprssion which contains capture groups for each of the parttime
-components.  See \link{parse_to_parttime_matrix}'s \code{regex} parameter
-for more details.}
+\item{format}{a \code{function} or \code{character} value that reads a character
+\code{x}.  The parsers of the package, listed in the
+\href{https://humanpred.github.io/parttime/reference/index.html#parsers}{Parsers}
+section of the reference index, are:
+\itemize{
+\item \code{\link[=parse_iso8601_datetime]{parse_iso8601_datetime()}}, the default, which reads ISO 8601;
+\item \code{\link[=parse_cdisc_datetime]{parse_cdisc_datetime()}}, which reads the CDISC SDTM form, with \code{-}
+for a component that is unknown before a known one (\code{"2003---15"});
+\item \code{\link[=parse_to_parttime_matrix]{parse_to_parttime_matrix()}}, which reads text with a regular
+expression.
+}
+
+A \code{function} should accept a character vector and return a matrix of
+parttime components.  A \code{character} value is a Perl regular expression,
+read by \code{\link[=parse_to_parttime_matrix]{parse_to_parttime_matrix()}}, whose named capture groups give
+the components: \code{year}, \code{month}, \code{day}, \code{hour}, \code{min}, \code{sec} and
+\code{tzhour}, for example \code{format = "^(?<year>\\\\d{4})$"}.  Anchor the
+pattern with \code{^} and \code{$}: without them it may match part of the text, so
+that \code{"12345"} would be read as the year 1234.  A pattern may name
+only some of them, and the fields it does not name are unknown.
+
+The default parser reads ISO 8601 strictly, and does not read a month or
+a day written with one digit.  Such text is read with a pattern:
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{as.parttime(
+  c("2024-7-3", "2022-5"),
+  format = "^(?<year>\\\\d\{4\})(-(?<month>\\\\d\{1,2\})(-(?<day>\\\\d\{1,2\}))?)?$"
+)
+}\if{html}{\out{</div>}}
+
+gives 2024-07-03 and 2022-05.  See \code{\link[=parse_to_parttime_matrix]{parse_to_parttime_matrix()}} for more
+details.}
 
 \item{on.na}{a \code{function} used to signal a condition for new \code{NA} values
 introduced by coercion, a \code{character} value among \code{"error"}, \code{"warning"} or
@@ -40,9 +69,22 @@ as.parttime(c("1985-10-18", "1991-08-23", "1996-09-26"))
 # <partial_time<YMDhmsZ>[3]>
 # [1] "1985-10-18" "1991-08-23" "1996-09-26"
 
-as.parttime(c("1234", "5678"), format = "(?<year>\\\\d{4})")
+as.parttime(c("1234", "5678"), format = "^(?<year>\\\\d{4})$")
 # <partial_time<YMDhmsZ>[2]>
 # [1] "1234" "5678"
+
+# a year above 9999, which ISO 8601 writes with a sign, when asked
+as.parttime(c("+12345", "-12345-06-07"), expanded_years = TRUE)
+# <partial_time<YMDhmsZ>[2]>
+# [1] "+12345"      "-12345-06-07"
+
+# a month and a day written with one digit or two
+as.parttime(
+  c("2024-7-3", "2022-5"),
+  format = "^(?<year>\\\\d{4})(-(?<month>\\\\d{1,2})(-(?<day>\\\\d{1,2}))?)?$"
+)
+# <partial_time<YMDhmsZ>[2]>
+# [1] "2024-07-03" "2022-05"
 
 # format function that returns a matrix of components
 utf8_str <- function(x) intToUtf8(utf8ToInt(x) - 16)

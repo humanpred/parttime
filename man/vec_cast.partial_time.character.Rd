@@ -14,12 +14,38 @@
 \item{...}{Additional arguments passed to \code{format} if a function is
 provided.}
 
-\item{format}{a \code{function} or \code{character} value. If a
-\code{function}, it should accept a character vector and return a matrix of
-parttime components. If a \code{character} it should provide a regular
-exprssion which contains capture groups for each of the parttime
-components.  See \link{parse_to_parttime_matrix}'s \code{regex} parameter
-for more details.}
+\item{format}{a \code{function} or \code{character} value that reads a character
+\code{x}.  The parsers of the package, listed in the
+\href{https://humanpred.github.io/parttime/reference/index.html#parsers}{Parsers}
+section of the reference index, are:
+\itemize{
+\item \code{\link[=parse_iso8601_datetime]{parse_iso8601_datetime()}}, the default, which reads ISO 8601;
+\item \code{\link[=parse_cdisc_datetime]{parse_cdisc_datetime()}}, which reads the CDISC SDTM form, with \code{-}
+for a component that is unknown before a known one (\code{"2003---15"});
+\item \code{\link[=parse_to_parttime_matrix]{parse_to_parttime_matrix()}}, which reads text with a regular
+expression.
+}
+
+A \code{function} should accept a character vector and return a matrix of
+parttime components.  A \code{character} value is a Perl regular expression,
+read by \code{\link[=parse_to_parttime_matrix]{parse_to_parttime_matrix()}}, whose named capture groups give
+the components: \code{year}, \code{month}, \code{day}, \code{hour}, \code{min}, \code{sec} and
+\code{tzhour}, for example \code{format = "^(?<year>\\\\d{4})$"}.  Anchor the
+pattern with \code{^} and \code{$}: without them it may match part of the text, so
+that \code{"12345"} would be read as the year 1234.  A pattern may name
+only some of them, and the fields it does not name are unknown.
+
+The default parser reads ISO 8601 strictly, and does not read a month or
+a day written with one digit.  Such text is read with a pattern:
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{as.parttime(
+  c("2024-7-3", "2022-5"),
+  format = "^(?<year>\\\\d\{4\})(-(?<month>\\\\d\{1,2\})(-(?<day>\\\\d\{1,2\}))?)?$"
+)
+}\if{html}{\out{</div>}}
+
+gives 2024-07-03 and 2022-05.  See \code{\link[=parse_to_parttime_matrix]{parse_to_parttime_matrix()}} for more
+details.}
 
 \item{on.na}{a \code{function} used to signal a condition for new \code{NA} values
 introduced by coercion, a \code{character} value among \code{"error"}, \code{"warning"} or

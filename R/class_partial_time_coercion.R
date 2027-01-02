@@ -6,17 +6,46 @@
 #' `format` read it; the Details of [parttime()] list what is refused.
 #'
 #' @param x an object for coersion
-#' @param format a `function` or `character` value. If a
-#'   `function`, it should accept a character vector and return a matrix of
-#'   parttime components. If a `character` it should provide a regular
-#'   exprssion which contains capture groups for each of the parttime
-#'   components.  See [parse_to_parttime_matrix]'s `regex` parameter
-#'   for more details.
+#' @param format a `function` or `character` value that reads a character
+#'   `x`.  The parsers of the package, listed in the
+#'   [Parsers](https://humanpred.github.io/parttime/reference/index.html#parsers)
+#'   section of the reference index, are:
+#'
+#'   * [parse_iso8601_datetime()], the default, which reads ISO 8601;
+#'   * [parse_cdisc_datetime()], which reads the CDISC SDTM form, with `-`
+#'     for a component that is unknown before a known one (`"2003---15"`);
+#'   * [parse_to_parttime_matrix()], which reads text with a regular
+#'     expression.
+#'
+#'   A `function` should accept a character vector and return a matrix of
+#'   parttime components.  A `character` value is a Perl regular expression,
+#'   read by [parse_to_parttime_matrix()], whose named capture groups give
+#'   the components: `year`, `month`, `day`, `hour`, `min`, `sec` and
+#'   `tzhour`, for example `format = "^(?<year>\\d{4})$"`.  Anchor the
+#'   pattern with `^` and `$`: without them it may match part of the text, so
+#'   that `"12345"` would be read as the year 1234.  A pattern may name
+#'   only some of them, and the fields it does not name are unknown.
+#'
+#'   The default parser reads ISO 8601 strictly, and does not read a month or
+#'   a day written with one digit.  Such text is read with a pattern:
+#'
+#'   ```
+#'   as.parttime(
+#'     c("2024-7-3", "2022-5"),
+#'     format = "^(?<year>\\d{4})(-(?<month>\\d{1,2})(-(?<day>\\d{1,2}))?)?$"
+#'   )
+#'   ```
+#'
+#'   gives 2024-07-03 and 2022-05.  See [parse_to_parttime_matrix()] for more
+#'   details.
 #' @param on.na a `function` used to signal a condition for new `NA` values
 #'   introduced by coercion, a `character` value among `"error"`, `"warning"` or
 #'   `"suppress"` (for silencing messages) or `NULL` equivalent to `"suppress"`.
 #' @param ... Additional arguments passed to `format` when a function is
-#'   provided.
+#'   provided.  The default parser takes `warn` and `expanded_years`: with
+#'   `expanded_years = TRUE` it also reads a year below 0000 or above 9999
+#'   written with a sign and five or six digits, such as `"+12345"`.  See
+#'   [parse_iso8601_datetime()].
 #'
 #' @return `parttime` vector. See the Details section of \link{parttime} for
 #'   further information.
@@ -26,9 +55,22 @@
 #' # <partial_time<YMDhmsZ>[3]>
 #' # [1] "1985-10-18" "1991-08-23" "1996-09-26"
 #'
-#' as.parttime(c("1234", "5678"), format = "(?<year>\\d{4})")
+#' as.parttime(c("1234", "5678"), format = "^(?<year>\\d{4})$")
 #' # <partial_time<YMDhmsZ>[2]>
 #' # [1] "1234" "5678"
+#'
+#' # a year above 9999, which ISO 8601 writes with a sign, when asked
+#' as.parttime(c("+12345", "-12345-06-07"), expanded_years = TRUE)
+#' # <partial_time<YMDhmsZ>[2]>
+#' # [1] "+12345"      "-12345-06-07"
+#'
+#' # a month and a day written with one digit or two
+#' as.parttime(
+#'   c("2024-7-3", "2022-5"),
+#'   format = "^(?<year>\\d{4})(-(?<month>\\d{1,2})(-(?<day>\\d{1,2}))?)?$"
+#' )
+#' # <partial_time<YMDhmsZ>[2]>
+#' # [1] "2024-07-03" "2022-05"
 #'
 #' # format function that returns a matrix of components
 #' utf8_str <- function(x) intToUtf8(utf8ToInt(x) - 16)
@@ -281,12 +323,11 @@ vec_cast.partial_time.character <- function(
     format = parse_iso8601_datetime, on.na = warning) {
   on.na <- on_na_handler(on.na)
 
-  pttm_mat <- if (length(x) > 0L) {
-    if (is.function(format)) {
-      format(x, ...)
-    } else {
-      parse_to_parttime_matrix(x, regex = format)
-    }
+  pttm_mat <- if (!is.function(format)) {
+    # read even when there is no text, so that a pattern is always checked
+    parse_to_parttime_matrix(x, regex = format)
+  } else if (length(x) > 0L) {
+    format(x, ...)
   } else {
     # parsing function is irrelevant if input has no length, just use default
     parse_to_parttime_matrix(NA_character_)[NULL, , drop = FALSE]
@@ -295,11 +336,12 @@ vec_cast.partial_time.character <- function(
   # a value the format read that names no real date-time is made `NA` by the
   # matrix cast, and reported below with the values that did not parse
   impossible <- attr(pttm_mat, "impossible")
+  unresolved_week <- attr(pttm_mat, "unresolved_week")
   pttm_mat <- clean_parsed_parttime_matrix(pttm_mat)
   res <- as.parttime(pttm_mat, on.na = "suppress")
 
   known <- rowSums(!is.na(pttm_mat[, setdiff(datetime_parts, "tzhour"), drop = FALSE])) > 0L
-  report_unparsed(on.na, x, res, known, impossible)
+  report_unparsed(on.na, x, res, known, impossible, unresolved_week)
 
   res
 }
@@ -386,6 +428,11 @@ coerce_partial_time_to_POSIXlt <- function(x, tz = "GMT", ..., warn = TRUE) {
 #'   of 2003.  [parse_cdisc_datetime()] reads that form and the default parser
 #'   does not, so such a value is read back with
 #'   `as.parttime(text, format = parse_cdisc_datetime)`.
+#' * A year below 0000 is written with a `-` and a year above 9999 with a `+`,
+#'   with four digits at least: `"-0044"`, `"-12345"`, `"+12345"`.  A year of
+#'   five or six digits is an expanded year of ISO 8601, which the default
+#'   parser reads only when asked, so such a value is read back with
+#'   `as.parttime(text, expanded_years = TRUE)`.
 #' * A missing value is `NA_character_`.
 #'
 #' The text is not read back when no parser has a form for it.  It is then read
@@ -396,10 +443,11 @@ coerce_partial_time_to_POSIXlt <- function(x, tz = "GMT", ..., warn = TRUE) {
 #'   month 2019-03 or the date 2019-03-04 at +05:30 when UTC is assumed, which
 #'   are written `"2019+05:30"`, `"2019-03+05:30"` and `"2019-03-04+05:30"`.
 #'   ISO 8601 has an offset only after a time;
-#' * a value with a field unknown before a known one and a negative year,
-#'   `"-0044---15"`.  The CDISC parser does not read a signed year;
-#' * a year of more than four digits, such as the year 10000 that ends the
-#'   timespan of the year 9999;
+#' * a year of seven digits or more, beyond -999999 to +999999, the range of
+#'   the expanded years that the default parser reads;
+#' * a value with a field unknown before a known one and a signed year,
+#'   `"-0044---15"` or `"+12345---15"`.  The CDISC parser does not read a
+#'   signed year;
 #' * an offset outside -12:00 to +14:00, which a value cast from a `POSIXct` in
 #'   the local mean time of its zone can hold.
 #'
@@ -630,7 +678,14 @@ as.POSIXct.partial_time <- function(x, ..., warn = TRUE) {
 
 
 
-# A year as ISO 8601 writes it: four digits at least, and a sign when negative
+# A year as ISO 8601 writes it: four digits at least, and a sign when it is
+# below 0000 or, as an expanded year, above 9999
 year_text <- function(year) {
-  sprintf("%s%04.f", ifelse(year < 0, "-", ""), abs(year))
+  sprintf("%s%04.f", year_sign(year), abs(year))
+}
+
+# The sign ISO 8601 writes before a year: `-` below 0000, `+` above 9999, and
+# none for a year of four digits or a missing one
+year_sign <- function(year) {
+  ifelse(is.na(year) | (year >= 0 & year <= 9999), "", ifelse(year < 0, "-", "+"))
 }

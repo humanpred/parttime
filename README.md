@@ -185,9 +185,11 @@ iso8601_dates <- c(
 )
 
 as.parttime(iso8601_dates)
-## Warning in warn_repr_data_loss(x[!no_week, , drop = FALSE], includes = "week", : Date strings including week and excluding weekday can not be fully
-## represented. To avoid loss of datetime resolution, such partial dates
-## are best represented as timespans. See `?timespan`.
+## Warning: A partial time cannot hold an ISO 8601 week, so a week date with no
+## weekday keeps only what all seven days of the week share. 1 kept the
+## year, and the month where the week is inside one ('2005-W13'). To avoid
+## loss of datetime resolution, such partial dates are best represented as
+## timespans. See `?timespan`.
 ## <partial_time<YMDhms+tz>[15]> 
 ##  [1] NA                              "2001"                         
 ##  [3] "2002-01-01"                    "2004-09-01"                   
@@ -197,6 +199,20 @@ as.parttime(iso8601_dates)
 ## [11] "2011-06-13 08:35:32.123"       "2012-05-23 08:35:32.123"      
 ## [13] "2013-04-14 08:35:32.123+05:00" "2014-03-24 08:35:32.123+05:30"
 ## [15] "2015-01-01 08:35:32.123+05:30"
+```
+
+The default parser reads ISO 8601 strictly. Text in another form, such
+as a month or a day written with one digit, is read with a regular
+expression whose named groups give the fields; a field the pattern does
+not name is unknown.
+
+``` r
+as.parttime(
+  c("2024-7-3", "2022-5"),
+  format = "^(?<year>\\d{4})(-(?<month>\\d{1,2})(-(?<day>\\d{1,2}))?)?$"
+)
+## <partial_time<YMDhmsZ>[2]> 
+## [1] "2024-07-03" "2022-05"
 ```
 
 ## Imputing Timestamps
@@ -291,10 +307,12 @@ tibble(dates = iso8601_dates) %>%
   )
 ## Warning: There was 1 warning in `mutate()`.
 ## ℹ In argument: `parttimes = as.parttime(dates)`.
-## Caused by warning in `warn_repr_data_loss()`:
-## ! Date strings including week and excluding weekday can not be fully
-## represented. To avoid loss of datetime resolution, such partial dates
-## are best represented as timespans. See `?timespan`.
+## Caused by warning:
+## ! A partial time cannot hold an ISO 8601 week, so a week date with no
+## weekday keeps only what all seven days of the week share. 1 kept the
+## year, and the month where the week is inside one ('2005-W13'). To avoid
+## loss of datetime resolution, such partial dates are best represented as
+## timespans. See `?timespan`.
 ## # A tibble: 15 × 3
 ##    dates             parttimes                     imputed_times                
 ##    <chr>             <pttm>                        <pttm>                       

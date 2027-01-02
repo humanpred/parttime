@@ -7,10 +7,18 @@
 #'
 #' `r paste(c("\\itemize{", sprintf("  \\item{\\code{%s}}", datetime_parts), "}"), collapse = "\n")`
 #'
+#' A pattern may name only some of the fields, and a field it does not name is
+#' unknown.  So text that the default parser does not read, such as a month or
+#' a day written with one digit, can be read with a pattern of your own; the
+#' `format` argument of [as.parttime()] has an example.  Groups without a
+#' name, and named groups that are not a field, are allowed and are not read.
+#' A pattern that names none of the fields is an error of class
+#' `parttime_invalid_argument`.
+#'
 #' @param dates character vector of dates to parse for iso8601 components
 #' @param regex A regular expression used for parsing parttime strings. Defaults
 #'   to a parser for the ISO8601 standard. Should include named capture groups
-#'   for each datetime field. See Details for more information.
+#'   for the datetime fields it reads. See Details for more information.
 #'
 #' @return A character matrix of capture fields provided by the provided regular
 #'   expression
@@ -21,6 +29,17 @@
 parse_to_parttime_matrix <- function(dates, regex = re_iso8601) {
   match <- regexpr(regex, as.character(dates), perl = TRUE)
   start <- attr(match, "capture.start")
+  if (!any(datetime_parts %in% colnames(start))) {
+    stop(errorCondition(
+      paste0(
+        "The regular expression must name at least one capture group for a ",
+        "field, among ", spoken_list(datetime_parts, quote = TRUE),
+        ", such as \"^(?<year>\\d{4})$\"."
+      ),
+      class = c("parttime_invalid_argument", "parttime_error"),
+      call = NULL
+    ))
+  }
   matrix(
     substring(dates, start, start + attr(match, "capture.length") - 1),
     nrow = length(dates),
@@ -127,11 +146,15 @@ mark_impossible <- function(parsed, impossible) {
   parsed
 }
 
-# Report through `on.na` the values of the text `x` that `res` holds as `NA`:
-# as `parttime_impossible_date` those a parser read and judged impossible,
-# which it marked (mark_impossible()) or returned with a known field that the
-# cast then refused, and as `parttime_parse_failure` the rest
-report_unparsed <- function(on.na, x, res, parsed_known, impossible = NULL) {
+# Report through `on.na` the values of the text `x` that `res` holds as `NA`,
+# apart from the ISO 8601 weeks with no weekday whose days share no year,
+# which parse_iso8601_datetime() marks in its attribute `unresolved_week` and
+# has warned of itself: as `parttime_impossible_date` those a parser read and
+# judged impossible, which it marked (mark_impossible()) or returned with a
+# known field that the cast then refused; and as `parttime_parse_failure` the
+# rest
+report_unparsed <- function(on.na, x, res, parsed_known, impossible = NULL,
+                            unresolved_week = NULL) {
   if (!is.null(impossible) &&
       (!is.logical(impossible) || length(impossible) != length(x) || anyNA(impossible))) {
     stop(errorCondition(
@@ -147,6 +170,8 @@ report_unparsed <- function(on.na, x, res, parsed_known, impossible = NULL) {
   failed <- is.na(res) & !is.na(x)
   if (!any(failed)) return(invisible())
   if (is.null(impossible)) impossible <- FALSE
+  if (is.null(unresolved_week)) unresolved_week <- FALSE
+  failed <- failed & !unresolved_week
   read <- failed & (impossible | parsed_known)
   unread <- failed & !read
   if (any(read)) {
@@ -251,6 +276,7 @@ complete_parsed_parttime_matrix <- function(match_m) {
     match_m <- cbind(match_m, extra_cols)
   }
 
-  cols <- c(datetime_parts, setdiff(colnames(match_m), datetime_parts))
+  # a group without a name has the column name "", which cannot be selected
+  cols <- c(datetime_parts, setdiff(colnames(match_m), c(datetime_parts, "")))
   match_m[, cols, drop = FALSE]
 }
