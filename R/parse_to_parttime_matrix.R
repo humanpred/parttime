@@ -2,8 +2,7 @@
 #'
 #' @details
 #' A format regular expression should separate the components of a valid
-#' datetime string, capturing strings which can be coerced to numeric values for
-#' each of the seven datetime fields:
+#' datetime string, capturing the text of each of the seven datetime fields:
 #'
 #' `r paste(c("\\itemize{", sprintf("  \\item{\\code{%s}}", datetime_parts), "}"), collapse = "\n")`
 #'
@@ -14,6 +13,15 @@
 #' name, and named groups that are not a field, are allowed and are not read.
 #' A pattern that names none of the fields is an error of class
 #' `parttime_invalid_argument`.
+#'
+#' [as.parttime()] reads each captured text as a number.  A month may also be
+#' its English name or the three-letter abbreviation of it, in any case
+#' (`"NOV"`, `"november"`), and `tzhour` may be hours, `"Z"`, `"UTC"`, `"GMT"`
+#' or an offset such as `"+05:30"` or `"-0400"`.  A value with any other text
+#' captured for a field, such as `"UN"` for a day, is not parsed, and is
+#' reported through `on.na`.  To read such text as an unknown field, match it
+#' outside the group, as `(?:UN|(?<day>\\d{1,2}))` does.  A year is taken as it
+#' is written, so `"20"` is the year 20.
 #'
 #' @param dates character vector of dates to parse for iso8601 components
 #' @param regex A regular expression used for parsing parttime strings. Defaults
@@ -61,8 +69,7 @@ clean_parsed_parttime_matrix <- function(m) {
     m <- complete_parsed_parttime_matrix(m)
   }
 
-  m <- m[, datetime_parts, drop = FALSE]
-  storage.mode(m) <- "numeric"
+  m <- numeric_fields(m[, datetime_parts, drop = FALSE])
 
   tzhour_na <- is.na(m[, "tzhour"])
   all_na <- apply(is.na(m), 1, all)
@@ -73,6 +80,44 @@ clean_parsed_parttime_matrix <- function(m) {
   }
 
   m[, datetime_parts, drop = FALSE]
+}
+
+
+
+#' Read captured fields as numbers
+#'
+#' @param m a matrix with the columns `datetime_parts`, as numbers or as the
+#'   text a parser captured
+#' @return `m` as numbers, with an English month name or its three-letter
+#'   abbreviation, in any case, read as its number, and a UTC offset written
+#'   as `Z`, `UTC`, `GMT`, `+HH:MM` or `+HHMM` as its hours.  No text (`""`) is
+#'   an unknown field.  A row with any other text that is not a number is `NA`
+#'   throughout, so that the value is reported as not parsed rather than kept
+#'   without the field.
+#' @noRd
+numeric_fields <- function(m) {
+  if (!is.character(m)) {
+    storage.mode(m) <- "numeric"
+    return(m)
+  }
+
+  month <- tolower(trimws(m[, "month"]))
+  abbreviated <- match(month, tolower(month.abb))
+  number <- abbreviated %|NA|% match(month, tolower(month.name))
+  named <- !is.na(number)
+  m[named, "month"] <- number[named]
+
+  offset <- toupper(trimws(m[, "tzhour"]))
+  written <- grepl("^(Z|UTC|GMT|[+-][0-9]{2}:?[0-5][0-9])$", offset)
+  m[written, "tzhour"] <- read_offset_text(offset[written])$minutes / 60
+
+  # `as.numeric()` warns of text that is no number, which the cast reports
+  # instead, with the value it is in
+  out <- m
+  suppressWarnings(storage.mode(out) <- "numeric")
+  unread <- is.na(out) & !is.na(m) & nzchar(trimws(m))
+  out[rowSums(unread) > 0L, ] <- NA
+  out
 }
 
 

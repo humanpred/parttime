@@ -3,7 +3,7 @@
 #' @details
 #' What `x` becomes depends on its class:
 #'
-#' * Text is read by `format`. Text that `format` cannot read becomes a missing
+#' * Text, with a class of its own or none, is read by `format`. Text that `format` cannot read becomes a missing
 #'   timespan and is reported as `on.na` says, by default with a warning. That
 #'   includes an interval written with a solidus, such as
 #'   `"2003-12-15T10:00/2003-12-15T10:30"`, which the default `format` does not
@@ -90,6 +90,9 @@ vec_cast.timespan <- function(x, to, ...) {
 #' @exportS3Method vec_cast.timespan default
 #'
 vec_cast.timespan.default <- function(x, to, ...) {
+  if (is_classed_text(x)) {
+    return(vec_cast.timespan(unclass(x), to, ...))
+  }
   # Only missing values convert: `is.na()` of a list is TRUE for an element
   # that is NA, which says nothing of what the list holds.
   if (!is.null(x) && !(is.atomic(x) && all(is.na(x)))) {

@@ -5,7 +5,9 @@
 #' made `NA` and reported through `on.na`, whatever `x` is and whatever
 #' `format` read it; the Details of [parttime()] list what is refused.
 #'
-#' @param x an object for coersion
+#' @param x an object for coersion.  Text may have a class of its own, such as
+#'   the `iso8601` text that `create_iso8601()` of the sdtm.oak package gives,
+#'   and is read as plain text.
 #' @param format a `function` or `character` value that reads a character
 #'   `x`.  The parsers of the package, listed in the
 #'   [Parsers](https://humanpred.github.io/parttime/reference/index.html#parsers)
@@ -24,7 +26,8 @@
 #'   `tzhour`, for example `format = "^(?<year>\\d{4})$"`.  Anchor the
 #'   pattern with `^` and `$`: without them it may match part of the text, so
 #'   that `"12345"` would be read as the year 1234.  A pattern may name
-#'   only some of them, and the fields it does not name are unknown.
+#'   only some of them, and the fields it does not name are unknown.  A month
+#'   may be captured as its English name or three-letter abbreviation.
 #'
 #'   The default parser reads ISO 8601 strictly, and does not read a month or
 #'   a day written with one digit.  Such text is read with a pattern:
@@ -72,6 +75,14 @@
 #' # <partial_time<YMDhmsZ>[2]>
 #' # [1] "2024-07-03" "2022-05"
 #'
+#' # a month written as its name, and text that stands for an unknown field
+#' as.parttime(
+#'   c("12 NOV 2020", "UN Dec 2019", "UN UNK 2019"),
+#'   format = "^(?:UN|(?<day>\\d{1,2})) (?:UNK|(?<month>[A-Za-z]{3})) (?<year>\\d{4})$"
+#' )
+#' # <partial_time<YMDhmsZ>[3]>
+#' # [1] "2020-11-12" "2019-12"    "2019"
+#'
 #' # format function that returns a matrix of components
 #' utf8_str <- function(x) intToUtf8(utf8ToInt(x) - 16)
 #' as.parttime(c("B@@@@@@", "B@@A@@"), format = function(x) cbind(year = sapply(x, utf8_str)))
@@ -116,7 +127,20 @@ vec_cast.partial_time <- function(x, to, ...) {
 
 
 
+# Whether `x` is text with a class, such as the `iso8601` text that
+# `sdtm.oak::create_iso8601()` returns.  A cast dispatches on that class alone,
+# so text whose class has no cast of its own reaches the default.
+is_classed_text <- function(x) {
+  is.object(x) && is.character(x)
+}
+
+
+
 #' Default handler for casting to a partial time
+#'
+#' Text with a class that has no cast of its own is read as plain text, and a
+#' missing value of any type as a missing partial time.  Anything else is an
+#' error.
 #'
 #' @inheritParams vctrs::vec_cast
 #'
@@ -125,6 +149,9 @@ vec_cast.partial_time <- function(x, to, ...) {
 #' @importFrom vctrs stop_incompatible_cast
 #' @exportS3Method vec_cast.partial_time default
 vec_cast.partial_time.default <- function(x, to, ...) {
+  if (is_classed_text(x)) {
+    return(vec_cast.partial_time(unclass(x), to, ...))
+  }
   # Only missing values convert: `is.na()` of a list is TRUE for an element
   # that is NA, which says nothing of what the list holds.
   if (!is.null(x) && !(is.atomic(x) && all(is.na(x)))) {

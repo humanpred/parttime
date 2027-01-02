@@ -80,9 +80,11 @@ test_that("a bound must be a complete time", {
     impute_time_min(as.parttime(c("2020", "2021", "2022")), not_before = as.Date(c("2020-01-01", "2020-01-02"))),
     "it has 2 values for 3 to impute", class = "parttime_invalid_argument"
   )
-  # the bounds belong to their own direction
-  expect_error(impute_time_min(x, not_after = as.Date("2020-01-01")), "`not_after` is a bound of", class = "parttime_invalid_argument")
-  expect_error(impute_date_max(x, not_before = as.Date("2020-01-01")), "`not_before` is a bound of", class = "parttime_invalid_argument")
+  # the bound an imputation does not move to is checked too
+  expect_error(impute_time_min(x, not_after = "2020-11-11"), "`not_after` must be", class = "parttime_invalid_argument")
+  expect_error(impute_date_max(x, not_before = 2020), "`not_before` must be", class = "parttime_invalid_argument")
+  # impute_time() takes no bound
+  expect_error(impute_time(x, "2000-01-01", not_before = as.Date("2020-01-01")), class = "parttime_invalid_argument")
 })
 
 test_that("the matrix method takes bounds too", {
@@ -169,4 +171,191 @@ test_that("an unknown field before a known one steps to the nearest it allows", 
   half_minute <- parttime(2001, 6, 15, 10, NA, 30, tzhour = NA)
   expect_identical(ymdhms(impute_time_min(half_minute, tz = 0, not_before = utc("2001-06-15 10:20:40"))), rbind(c(2001, 6, 15, 10, 21, 30)))
   expect_identical(ymdhms(impute_time_max(half_minute, tz = 0, not_after = utc("2001-06-15 10:20:10"))), rbind(c(2001, 6, 15, 10, 19, 30)))
+})
+
+test_that("the minimum and the maximum take both bounds", {
+  withr::local_options(parttime.assume_tz_offset = 0)
+  lo <- as.Date("2020-12-06")
+  hi <- as.Date("2020-12-15")
+  x <- as.parttime(c("2020-12", "2020", "2020-11", "2021-01", "2020-12-10", NA))
+  # a value with no time within a bound sets that bound aside
+  expect_identical(
+    as.character(impute_date_min(x, not_before = lo, not_after = hi)),
+    c("2020-12-06", "2020-12-06", "2020-11-01", "2021-01-01", "2020-12-10", NA)
+  )
+  expect_identical(
+    as.character(impute_date_max(x, not_before = lo, not_after = hi)),
+    c("2020-12-15", "2020-12-15", "2020-11-30", "2021-01-31", "2020-12-10", NA)
+  )
+  # a bound in the middle of a day, on both sides
+  expect_identical(
+    ymdhms(impute_time_min(x[5], not_before = utc("2020-12-10 08:00"), not_after = utc("2020-12-10 09:00"))),
+    rbind(c(2020, 12, 10, 8, 0, 0))
+  )
+  expect_identical(
+    ymdhms(impute_time_max(x[5], not_before = utc("2020-12-10 08:00"), not_after = utc("2020-12-10 09:00"))),
+    rbind(c(2020, 12, 10, 9, 0, 0))
+  )
+})
+
+test_that("the other bound alone does not move the minimum or the maximum", {
+  withr::local_options(parttime.assume_tz_offset = 0)
+  x <- as.parttime(c("2020-12", "2019"))
+  expect_identical(impute_time_min(x, not_after = as.Date("2020-12-15")), impute_time_min(x))
+  expect_identical(impute_time_max(x, not_before = as.Date("2020-12-15")), impute_time_max(x))
+  # nor does it give an unknown year
+  expect_warning(
+    out <- impute_date_min(parttime(NA, 3, 1), not_after = as.Date("2020-02-10")),
+    class = "parttime_impute_unknown_year"
+  )
+  expect_identical(as.character(out), "0000-03-01")
+  expect_warning(
+    out <- impute_date_max(parttime(NA, 3, 1), not_before = as.Date("2020-02-10")),
+    class = "parttime_impute_unknown_year"
+  )
+  expect_identical(as.character(out), "9999-03-01")
+})
+
+test_that("bounds each met alone but not together are both set aside", {
+  withr::local_options(parttime.assume_tz_offset = 0)
+  lo <- as.Date("2019-05-10")
+  hi <- as.Date("2019-05-20")
+  seventh <- parttime(2019, NA, 7)
+  expect_identical(ymdhms(impute_time_min(seventh, not_before = lo, not_after = hi)), rbind(c(2019, 1, 7, 0, 0, 0)))
+  expect_identical(ymdhms(impute_time_max(seventh, not_before = lo, not_after = hi)), rbind(c(2019, 12, 7, 23, 59, 59)))
+  # met together by another day
+  twelfth <- parttime(2019, NA, 12)
+  expect_identical(ymdhms(impute_time_min(twelfth, not_before = lo, not_after = hi)), rbind(c(2019, 5, 12, 0, 0, 0)))
+  expect_identical(ymdhms(impute_time_max(twelfth, not_before = lo, not_after = hi)), rbind(c(2019, 5, 12, 23, 59, 59)))
+  # where one is not met alone, the other is kept: no 7th of 2019 is after 10
+  # December or before 2 January
+  expect_identical(
+    ymdhms(impute_time_min(seventh, not_before = as.Date("2018-12-20"), not_after = as.Date("2019-01-02"))),
+    rbind(c(2019, 1, 7, 0, 0, 0))
+  )
+  expect_identical(
+    ymdhms(impute_time_max(seventh, not_before = as.Date("2019-12-10"), not_after = as.Date("2019-12-20"))),
+    rbind(c(2019, 12, 7, 23, 59, 59))
+  )
+  # the bounds so set aside give an unknown year its placeholder
+  expect_warning(
+    out <- impute_date_min(parttime(NA, 3, 1), not_before = as.Date("2019-05-10"), not_after = as.Date("2019-05-20")),
+    "meets together are set aside",
+    class = "parttime_impute_unknown_year"
+  )
+  expect_identical(as.character(out), "0000-03-01")
+})
+
+test_that("a not_before later than its not_after is an error for the minimum and the maximum", {
+  x <- as.parttime(c("2020-12", "2020-12"))
+  lo <- as.Date(c("2020-12-06", "2020-12-16"))
+  for (impute in list(impute_time_min, impute_time_max, impute_date_min, impute_date_max)) {
+    expect_error(
+      impute(x, not_before = lo, not_after = as.Date("2020-12-15")),
+      "later than `not_after` for 1 value, the first element 2",
+      class = "parttime_invalid_argument"
+    )
+  }
+})
+
+test_that("the bounded minimum and maximum are the least and greatest within the bounds", {
+  withr::local_options(parttime.assume_tz_offset = 0)
+  # every day of 2019 and 2020, against each value and pair of bounds
+  days <- seq(as.Date("2019-01-01"), as.Date("2020-12-31"), by = 1)
+  text <- format(days)
+  values <- c("2019", "2019-05", "2020-02", "2019---07", "2020---31", "2019---29", "2020-05-15")
+  recorded <- as.parttime(values, format = parse_cdisc_datetime)
+  patterns <- c("^2019", "^2019-05", "^2020-02", "^2019-..-07", "^2020-..-31", "^2019-..-29", "^2020-05-15")
+  ends <- as.Date(c("2018-12-01", "2019-05-10", "2019-05-20", "2019-12-30", "2020-02-29", "2020-05-15"))
+  for (i in seq_along(ends)) for (j in seq(i, length(ends))) {
+    low <- high <- character(length(values))
+    for (k in seq_along(values)) {
+      allowed <- days[grepl(patterns[[k]], text)]
+      after <- allowed >= ends[[i]]
+      before <- allowed <= ends[[j]]
+      keep <- if (!any(after)) before else if (!any(before)) after else after & before
+      if (!any(keep)) keep[] <- TRUE
+      low[[k]] <- format(min(allowed[keep]))
+      high[[k]] <- format(max(allowed[keep]))
+    }
+    expect_identical(as.character(impute_date_min(recorded, not_before = ends[[i]], not_after = ends[[j]])), low)
+    expect_identical(as.character(impute_date_max(recorded, not_before = ends[[i]], not_after = ends[[j]])), high)
+  }
+})
+
+test_that("a missing value takes its bound only when asked", {
+  withr::local_options(parttime.assume_tz_offset = 0)
+  x <- as.parttime(c("2020-11", NA, NA))
+  bound <- as.POSIXct(c("2020-11-11 10:00", "2020-11-12 11:00", NA), tz = "UTC")
+  kept <- rep(NA_real_, 6)
+  expect_identical(ymdhms(impute_time_min(x, not_before = bound)), rbind(c(2020, 11, 11, 10, 0, 0), kept, kept, deparse.level = 0))
+  # no warning of an unknown year, and no value without a bound
+  expect_no_warning(low <- impute_time_min(x, not_before = bound, fill_missing = TRUE))
+  expect_identical(ymdhms(low), rbind(c(2020, 11, 11, 10, 0, 0), c(2020, 11, 12, 11, 0, 0), kept, deparse.level = 0))
+  expect_no_warning(high <- impute_time_max(x, not_after = bound, fill_missing = TRUE))
+  expect_identical(ymdhms(high), rbind(c(2020, 11, 11, 10, 0, 0), c(2020, 11, 12, 11, 0, 0), kept, deparse.level = 0))
+  # the offset is that of the values read from text, and a value left missing
+  # has none
+  expect_identical(unname(as.matrix(low)[, "tzhour"]), c(0, 0, NA))
+  # a date, and every way of giving a missing value
+  for (missing in list(NA, NA_character_, as.Date(NA), as.POSIXct(NA), parttime(NA))) {
+    expect_identical(as.character(impute_date_min(missing, not_before = as.Date("2020-11-11"), fill_missing = TRUE)), "2020-11-11")
+    expect_identical(as.character(impute_date_max(missing, not_after = as.Date("2020-11-11"), fill_missing = TRUE)), "2020-11-11")
+  }
+  expect_identical(length(impute_date_min(x[0], fill_missing = TRUE)), 0L)
+})
+
+test_that("a missing value is filled only from the bound the imputation moves to", {
+  withr::local_options(parttime.assume_tz_offset = 0)
+  x <- as.parttime(NA)
+  lo <- as.Date("2020-11-11")
+  hi <- as.Date("2020-11-20")
+  expect_identical(as.character(impute_date_min(x, not_after = hi, fill_missing = TRUE)), NA_character_)
+  expect_identical(as.character(impute_date_max(x, not_before = lo, fill_missing = TRUE)), NA_character_)
+  for (impute in list(impute_time_min, impute_time_max, impute_time_mid)) {
+    expect_no_warning(out <- impute(x, fill_missing = TRUE))
+    expect_identical(unname(vctrs::field(out, "pttm_mat")), matrix(NA_real_, 1, 7))
+  }
+  expect_identical(as.character(impute_date_min(x, not_before = lo, not_after = hi, fill_missing = TRUE)), "2020-11-11")
+  expect_identical(as.character(impute_date_max(x, not_before = lo, not_after = hi, fill_missing = TRUE)), "2020-11-20")
+  # the middle of the year of the bound, moved into the bounds
+  expect_identical(as.character(impute_date_mid(x, not_before = as.Date("2019-02-01"), fill_missing = TRUE)), "2019-07-02")
+  expect_identical(as.character(impute_date_mid(x, not_after = as.Date("2019-02-01"), fill_missing = TRUE)), "2019-02-01")
+  expect_identical(as.character(impute_date_mid(x, not_before = lo, not_after = hi, fill_missing = TRUE)), "2020-11-11")
+})
+
+test_that("a missing value is filled only where the year may be imputed", {
+  withr::local_options(parttime.assume_tz_offset = 0)
+  lo <- as.Date("2020-11-11")
+  expect_identical(as.character(impute_date_min(NA, not_before = lo, up_to = "month", fill_missing = TRUE)), NA_character_)
+  expect_identical(as.character(impute_date_min(NA, not_before = lo, up_to = "year", fill_missing = TRUE)), "2020-11-11")
+  # res stops the fields that are filled
+  expect_identical(as.character(impute_time_min(NA, not_before = lo, res = "month", fill_missing = TRUE)), "2020-11")
+})
+
+test_that("a filled value with no assumed offset takes that of tz", {
+  withr::local_options(parttime.assume_tz_offset = NA)
+  bound <- utc("2020-06-11 10:00")
+  out <- impute_time_min(NA, not_before = bound, fill_missing = TRUE)
+  expect_identical(unname(vctrs::field(out, "pttm_mat")[1, ]), c(2020, 6, 12, 0, 0, 0, 14))
+  expect_identical(as.numeric(as.POSIXct(out)), as.numeric(bound))
+  out <- impute_time_max(NA, tz = "America/New_York", not_after = bound, fill_missing = TRUE)
+  expect_identical(unname(vctrs::field(out, "pttm_mat")[1, ]), c(2020, 6, 11, 6, 0, 0, -4))
+  # a value left partial keeps an unknown offset, as any other does
+  out <- impute_date_min(NA, tz = 0, not_before = bound, fill_missing = TRUE)
+  expect_identical(unname(vctrs::field(out, "pttm_mat")[1, ]), c(2020, 6, 11, NA, NA, NA, NA))
+  # an assumed offset comes first, as for text
+  withr::local_options(parttime.assume_tz_offset = -240)
+  out <- impute_time_min(NA, not_before = bound, fill_missing = TRUE)
+  expect_identical(unname(vctrs::field(out, "pttm_mat")[1, ]), c(2020, 6, 11, 6, 0, 0, -4))
+})
+
+test_that("fill_missing takes the matrix method, and only TRUE or FALSE", {
+  withr::local_options(parttime.assume_tz_offset = 0)
+  m <- vctrs::field(as.parttime(c("2020-11", NA)), "pttm_mat")
+  out <- impute_time_min(m, not_before = as.Date("2020-11-11"), fill_missing = TRUE)
+  expect_identical(unname(out), rbind(c(2020, 11, 11, 0, 0, 0, 0), c(2020, 11, 11, 0, 0, 0, 0)))
+  for (bad in list(NA, "yes", c(TRUE, FALSE), 1)) {
+    expect_error(impute_time_min(NA, fill_missing = bad), "`fill_missing` must be TRUE or FALSE", class = "parttime_invalid_argument")
+  }
 })

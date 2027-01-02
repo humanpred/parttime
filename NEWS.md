@@ -34,6 +34,33 @@
   result that depended on the order of the arguments, as timespans have no
   order.
 
+* `as.parttime()` and `as.timespan()` read text that has a class of its own,
+  such as the `iso8601` text of `create_iso8601()` in the sdtm.oak package, as
+  plain text, where they stopped with an error.  Text with an unknown component
+  before a known one (`"2019---07"`) needs `format = parse_cdisc_datetime`, as
+  any such text does.
+
+* A regular expression given as `format` may capture a month as its English
+  name or three-letter abbreviation, in any case: `"12 NOV 2020"` is
+  2020-11-12.  The `tzhour` group reads `Z`, `UTC`, `GMT`, `+HH:MM` and
+  `+HHMM` as well as a number of hours.  A value for which the expression captures other text that is not
+  a number, such as `"UN"` for a day, is `NA` and reported as a parse failure,
+  as it is for a `format` function that returns such text.  The field was
+  dropped and the rest of the value kept, so `"12 NOV 2020"` was the 12th of an
+  unknown month, with only the warning "NAs introduced by coercion".
+
+* `impute_time_min()`, `impute_time_max()` and the `impute_date_*()` functions
+  beside them take both `not_before` and `not_after`, as `impute_time_mid()`
+  does and by the same rules, where each took one and the other was an error.
+  A `not_before` later than its `not_after` is an error of class
+  `parttime_invalid_argument`.
+
+* `fill_missing = TRUE` in `impute_time_min()`, `impute_time_max()`,
+  `impute_time_mid()` and the `impute_date_*()` functions beside them imputes a
+  value that is missing altogether from its bound: the minimum is `not_before`
+  and the maximum `not_after`.  By default a missing value stays missing, as
+  before.
+
 * Bring the tooling up to date (#59).
 * Print an unknown datetime component as `?` rather than as zero (#60).
 * Do not count an assumed UTC offset as a recorded value (#61).

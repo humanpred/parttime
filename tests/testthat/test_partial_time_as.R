@@ -98,3 +98,32 @@ test_that("as.POSIXct can convert partial_time to representative posix time", {
   # expect that any date without day produces NA POSIXlt value
   expect_true(all(!is.na(pttms_ct[!is.na(pttms[, "day"])])))
 })
+
+test_that("text with a class of its own is read as plain text", {
+  withr::local_options(parttime.assume_tz_offset = 0)
+  # what sdtm.oak::create_iso8601() returns, attribute included
+  oak <- structure(
+    c("2019-03-04T10:30", "2019---07", NA),
+    class = "iso8601",
+    problems = data.frame(..i = 3L, ..var1 = "x")
+  )
+  x <- as.parttime(oak, format = parse_cdisc_datetime)
+  expect_identical(x, as.parttime(c("2019-03-04T10:30", "2019---07", NA), format = parse_cdisc_datetime))
+  expect_identical(as.character(x), c("2019-03-04T10:30", "2019---07", NA))
+
+  # the default parser reports what it does not read, as for plain text
+  expect_warning(y <- as.parttime(oak), class = "parttime_parse_failure")
+  expect_identical(as.character(y), c("2019-03-04T10:30", NA, NA))
+
+  march <- structure("2019-03", class = "iso8601")
+  expect_identical(as.timespan(march), as.timespan("2019-03"))
+  expect_true(definitely(as.parttime("2019-04") > march))
+  expect_identical(as.parttime(I("2019-03")), as.parttime("2019-03"))
+  expect_identical(as.parttime(oak[0]), as.parttime(character(0)))
+  expect_identical(as.parttime(structure(NA_character_, class = "iso8601")), as.parttime(NA_character_))
+})
+
+test_that("a factor is not text, and is refused", {
+  expect_error(as.parttime(factor("2019-03")), class = "vctrs_error_cast")
+  expect_error(as.timespan(factor("2019-03")), class = "vctrs_error_cast")
+})
