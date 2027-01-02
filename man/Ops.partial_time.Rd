@@ -19,12 +19,14 @@ Details for more information on operator behaviors.
 Handler for Ops generics for partial_time objects
 }
 \details{
-Only the six comparison operators are defined. \code{==} and \code{!=} compare the
+The six comparison operators and \code{-} are defined. \code{==} and \code{!=} compare the
 fields of the two values; for \code{<}, \code{<=}, \code{>} and \code{>=} the values are first
-converted to timespans. Every other operator, such as \code{-}, \code{+} with a number
-or a unary \code{-}, stops with an error that names the operator and the classes
-of its operands, and so does \code{\link[=diff]{diff()}}, which subtracts. Adding a lubridate
-\code{Period} has a method of its own.
+converted to timespans.  \code{x - y} gives the range of differences between the
+times the two can denote, a \link{partial_difftime}, and so does \code{\link[=diff]{diff()}}.
+Every other operator, such as \code{+} with a number or a unary \code{-}, stops with
+an error of class \code{parttime_undefined_op} that names the operator and the
+classes of its operands, as \code{-} does with a number.  Adding a lubridate
+\code{Period}, or subtracting one, has a method of its own.
 
 \code{<}, \code{<=}, \code{>} and \code{>=} answer for every time the two values can denote: an
 unknown field can be anything in its range, an unknown year any year at all,

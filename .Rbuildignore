@@ -7,3 +7,4 @@
 ^pkgdown$
 ^README\.Rmd$
 ^tests/benchmarks$
+^design$

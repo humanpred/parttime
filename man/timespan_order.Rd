@@ -36,7 +36,8 @@ every other method stops with an error.
 \description{
 Two timespans can overlap, or one can hold the other, so there is no one
 order to sort them in.  \code{\link[=sort]{sort()}}, \code{\link[=order]{order()}}, \code{\link[=xtfrm]{xtfrm()}}, \code{\link[=rank]{rank()}},
-\code{\link[=is.unsorted]{is.unsorted()}}, \code{\link[=min]{min()}}, \code{\link[=max]{max()}} and \code{\link[=range]{range()}} of a \code{timespan} vector are
+\code{\link[=is.unsorted]{is.unsorted()}}, \code{\link[=min]{min()}}, \code{\link[=max]{max()}}, \code{\link[=range]{range()}}, \code{\link[=pmin]{pmin()}} and \code{\link[=pmax]{pmax()}} of a
+\code{timespan} vector are
 errors of class
 \code{parttime_timespan_unsupported}, and so is \code{\link[vctrs:vec_compare]{vctrs::vec_compare()}}.  Sort by
 \code{\link[=start]{start()}} or \code{\link[=end]{end()}}, or compare timespans with \code{<} and the other

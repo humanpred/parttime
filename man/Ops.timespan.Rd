@@ -20,6 +20,10 @@ field.  See Details for more information on operator behaviors.
 Handler for Ops generics for timespan objects
 }
 \details{
+\code{-} between two timespans, or a timespan and a \code{partial_time}, gives the
+range of differences between the times they hold, a
+\link{partial_difftime}.
+
 The six comparison operators are defined, and only between two timespans:
 \code{==} and \code{!=}, like \code{<}, refuse a \code{partial_time}, text, a \code{Date}, a
 date-time, a bare \code{NA} or a number on either side.  The two timespans are
@@ -50,8 +54,8 @@ field, as \code{<} does: \code{timespan("2019-01-01T05:00:00", "2020")} is \code
 \code{\link[=unique]{unique()}}, \code{\link[=match]{match()}} and \code{\%in\%} compare the records (see
 \link{timespan_identity}).
 
-Timespans have no order, so \code{\link[=sort]{sort()}}, \code{\link[=order]{order()}}, \code{\link[=rank]{rank()}}, \code{\link[=min]{min()}} and
-\code{\link[=max]{max()}} are errors (see \link{timespan_order}).
+Timespans have no order, so \code{\link[=sort]{sort()}}, \code{\link[=order]{order()}}, \code{\link[=rank]{rank()}}, \code{\link[=min]{min()}},
+\code{\link[=max]{max()}}, \code{\link[=pmin]{pmin()}} and \code{\link[=pmax]{pmax()}} are errors (see \link{timespan_order}).
 }
 \examples{
 x <- as.timespan("2019")
